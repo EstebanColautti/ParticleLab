@@ -1,4 +1,164 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#18171c"><meta name="description" content="Explora los gases ideales, una variable a la vez."><title>Simulador · ParticleLab</title><link rel="icon" type="image/svg+xml" href="logo.svg"><link rel="stylesheet" href="style.css"></head><body data-page="lab"><header class="topbar"><a class="brand" href="index.html"><img class="brand-mark" src="logo.svg" width="36" height="36" alt="">Particle<span>Lab</span></a><nav aria-label="Navegación principal"><a data-nav="home" href="index.html">Inicio</a><a data-nav="lab" href="simulador.html">Simulador</a><a data-nav="scenes" href="situaciones.html">Situaciones</a><a data-nav="results" href="resultados.html">Resultados <span id="nav-count" class="count">0</span></a><a data-nav="learn" href="modelo.html">Aprende</a></nav></header><main id="main"><div class="page-heading"><div><p class="eyebrow" id="lab-eyebrow">EXPLORACIÓN LIBRE</p><h1 id="lab-title">¿Qué quieres cambiar?</h1></div><a class="text-link" href="experimentos.html" id="lab-link">Prefiero un experimento guiado ↗</a></div>
-<div class="lab-actions"><button id="open-missions" class="outline">◇ Retos rápidos <span id="mission-score">0/3</span></button><button id="pin-reference" class="quiet">＋ Comparar con este estado</button></div><section id="mission-panel" class="mission-panel" hidden aria-label="Reto activo"><div><span id="mission-tag" class="eyebrow"></span><h2 id="mission-title" tabindex="-1"></h2><p id="mission-prompt"></p><details><summary>Una pista</summary><p id="mission-hint"></p></details></div><div class="mission-target"><span>Presión objetivo</span><strong id="mission-target"></strong><button id="check-mission" class="primary">Comprobar respuesta</button><button id="leave-mission" class="quiet">Salir del reto</button></div><p id="mission-feedback" role="status" aria-live="polite"></p></section><div class="lab-layout"><section class="panel chamber" aria-label="Simulación de partículas"><div class="panel-top"><label class="gas-picker" for="gas-select"><span>Gas</span><select id="gas-select"><option value="Air">Aire</option><option value="He">Helio · He</option><option value="Ne" selected>Neón · Ne</option><option value="Ar">Argón · Ar</option></select></label><span class="live" id="animation-status">En movimiento</span></div><div class="canvas-wrap"><canvas id="particles" role="img" aria-label="Partículas ilustrativas de un gas; el ancho del recipiente representa su volumen"></canvas><button id="piston-handle" class="piston-handle" type="button" role="slider" aria-label="Volumen: arrastra el émbolo o usa las flechas" aria-valuemin="0.1" aria-valuemax="30" aria-valuenow="10" title="Arrastra para cambiar el volumen">↔</button><span class="scale">VOLUMEN VARIABLE →</span></div><div class="observation-bar"><button id="trace" class="quiet" aria-pressed="false">◎ Seguir una partícula</button><span id="rms-readout" title="Velocidad cuadrática media teórica de un gas ideal 3D; la animación usa una escala visual."></span></div><div class="sim-tools"><span><i class="dot"></i><span id="particle-count">120</span> puntos ilustrativos</span><div><button id="pause" class="quiet" aria-pressed="false">Ⅱ Pausar</button><details class="settings"><summary aria-label="Opciones de animación">⚙ Opciones</summary><label><input id="reduce" type="checkbox"> Reducir movimiento</label></details></div></div><p class="model-note">Representación 2D ilustrativa · presión calculada con PV = nRT.</p><details id="scene-info" class="scene-info" hidden><summary>Sobre esta situación</summary><p id="scene-limit"></p></details></section>
-<section class="panel workspace" aria-label="Controles del gas"><div class="pressure"><span class="eyebrow">PRESIÓN TEÓRICA</span><div><strong id="pressure">0.04923</strong><span>atm</span></div></div><div id="comparison-panel" hidden class="comparison-panel"><div><span>Referencia</span><strong id="reference-pressure"></strong></div><div><span>Ahora / antes</span><strong id="comparison-ratio"></strong></div><button id="clear-reference" class="quiet" aria-label="Quitar comparación">×</button></div><div id="free-controls"><p class="control-caption">1. Elige una variable</p><div class="variable-tabs" role="group" aria-label="Variable que deseas cambiar"></div><p class="control-caption">2. Ajusta su valor</p></div><div id="guided-controls" hidden><div class="step-heading"><span id="step-label"></span><span id="progress"></span></div><div id="steps" class="steps" role="group" aria-label="Condiciones del experimento"></div><h2 id="target-value"></h2><p id="fixed-values" class="muted"></p></div><div id="scene-actions" class="scene-actions" hidden><button id="scene-minus" class="outline"></button><button id="scene-plus" class="primary"></button></div><div id="control-fields"></div><p id="change-explanation" class="explanation" aria-live="polite"></p><div class="control-action"><button class="primary" id="record">Guardar medición</button><a id="view-results" href="resultados.html" class="secondary-link">Ver mis resultados →</a></div><p id="notice" class="notice" role="status"></p><button id="reset" class="quiet reset">↺ Restablecer condiciones</button></section></div>
-<div class="bottom-hint" style="justify-content:flex-end"><a href="modelo.html">¿Cómo funciona? ↗</a></div><dialog id="missions-dialog"><div class="dialog-heading"><h2>Elige un reto</h2><form method="dialog"><button class="quiet" aria-label="Cerrar retos">×</button></form></div><div id="mission-options"></div></dialog></main><footer><span class="footer-brand"><img src="logo.svg" width="18" height="18" alt="">ParticleLab · Laboratorio de gases ideales</span></footer><div id="toast" role="status" aria-live="polite"></div><script type="module" src="app.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="theme-color" content="#18171c" />
+    <meta name="description" content="Explora los gases ideales, una variable a la vez." />
+    <title>Simulador · ParticleLab</title>
+    <link rel="icon" type="image/svg+xml" href="logo.svg" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body data-page="lab">
+    <header class="topbar">
+      <a class="brand" href="index.html"
+        ><img class="brand-mark" src="logo.svg" width="36" height="36" alt="" />Particle<span>Lab</span></a
+      >
+      <nav aria-label="Navegación principal">
+        <a data-nav="home" href="index.html">Inicio</a><a data-nav="lab" href="simulador.html">Simulador</a
+        ><a data-nav="scenes" href="situaciones.html">Situaciones</a
+        ><a data-nav="results" href="resultados.html"
+          >Resultados <span id="nav-count" class="count">0</span></a
+        ><a data-nav="learn" href="modelo.html">Aprende</a>
+      </nav>
+    </header>
+    <main id="main">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" id="lab-eyebrow">EXPLORACIÓN LIBRE</p>
+          <h1 id="lab-title">¿Qué quieres cambiar?</h1>
+        </div>
+        <a class="text-link" href="experimentos.html" id="lab-link">Prefiero un experimento guiado ↗</a>
+      </div>
+      <div class="lab-actions">
+        <button id="open-missions" class="outline">◇ Retos rápidos <span id="mission-score">0/3</span></button
+        ><button id="pin-reference" class="quiet">＋ Comparar con este estado</button>
+      </div>
+      <section id="mission-panel" class="mission-panel" hidden aria-label="Reto activo">
+        <div>
+          <span id="mission-tag" class="eyebrow"></span>
+          <h2 id="mission-title" tabindex="-1"></h2>
+          <p id="mission-prompt"></p>
+          <details>
+            <summary>Una pista</summary>
+            <p id="mission-hint"></p>
+          </details>
+        </div>
+        <div class="mission-target">
+          <span>Presión objetivo</span><strong id="mission-target"></strong
+          ><button id="check-mission" class="primary">Comprobar respuesta</button
+          ><button id="leave-mission" class="quiet">Salir del reto</button>
+        </div>
+        <p id="mission-feedback" role="status" aria-live="polite"></p>
+      </section>
+      <div class="lab-layout">
+        <section class="panel chamber" aria-label="Simulación de partículas">
+          <div class="panel-top">
+            <label class="gas-picker" for="gas-select"
+              ><span>Gas</span
+              ><select id="gas-select">
+                <option value="Air">Aire</option>
+                <option value="He">Helio · He</option>
+                <option value="Ne" selected>Neón · Ne</option>
+                <option value="Ar">Argón · Ar</option>
+              </select></label
+            ><span class="live" id="animation-status">En movimiento</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas
+              id="particles"
+              role="img"
+              aria-label="Partículas ilustrativas de un gas; el ancho del recipiente representa su volumen"
+            ></canvas
+            ><button
+              id="piston-handle"
+              class="piston-handle"
+              type="button"
+              role="slider"
+              aria-label="Volumen: arrastra el émbolo o usa las flechas"
+              aria-valuemin="0.1"
+              aria-valuemax="30"
+              aria-valuenow="10"
+              title="Arrastra para cambiar el volumen"
+            >
+              ↔</button
+            ><span class="scale">VOLUMEN VARIABLE →</span>
+          </div>
+          <div class="observation-bar">
+            <button id="trace" class="quiet" aria-pressed="false">◎ Seguir una partícula</button
+            ><span
+              id="rms-readout"
+              title="Velocidad cuadrática media teórica de un gas ideal 3D; la animación usa una escala visual."
+            ></span>
+          </div>
+          <div class="sim-tools">
+            <span><i class="dot"></i><span id="particle-count">120</span> puntos ilustrativos</span>
+            <div>
+              <button id="pause" class="quiet" aria-pressed="false">Ⅱ Pausar</button>
+              <details class="settings">
+                <summary aria-label="Opciones de animación">⚙ Opciones</summary>
+                <label><input id="reduce" type="checkbox" /> Reducir movimiento</label>
+              </details>
+            </div>
+          </div>
+          <p class="model-note">Representación 2D ilustrativa · presión calculada con PV = nRT.</p>
+          <details id="scene-info" class="scene-info" hidden>
+            <summary>Sobre esta situación</summary>
+            <p id="scene-limit"></p>
+          </details>
+        </section>
+        <section class="panel workspace" aria-label="Controles del gas">
+          <div class="pressure">
+            <span class="eyebrow">PRESIÓN TEÓRICA</span>
+            <div><strong id="pressure">0.04923</strong><span>atm</span></div>
+          </div>
+          <div id="comparison-panel" hidden class="comparison-panel">
+            <div><span>Referencia</span><strong id="reference-pressure"></strong></div>
+            <div><span>Ahora / antes</span><strong id="comparison-ratio"></strong></div>
+            <button id="clear-reference" class="quiet" aria-label="Quitar comparación">×</button>
+          </div>
+          <div id="free-controls">
+            <p class="control-caption">1. Elige una variable</p>
+            <div class="variable-tabs" role="group" aria-label="Variable que deseas cambiar"></div>
+            <p class="control-caption">2. Ajusta su valor</p>
+          </div>
+          <div id="guided-controls" hidden>
+            <div class="step-heading"><span id="step-label"></span><span id="progress"></span></div>
+            <div id="steps" class="steps" role="group" aria-label="Condiciones del experimento"></div>
+            <h2 id="target-value"></h2>
+            <p id="fixed-values" class="muted"></p>
+          </div>
+          <div id="scene-actions" class="scene-actions" hidden>
+            <button id="scene-minus" class="outline"></button
+            ><button id="scene-plus" class="primary"></button>
+          </div>
+          <div id="control-fields"></div>
+          <p id="change-explanation" class="explanation" aria-live="polite"></p>
+          <div class="control-action">
+            <button class="primary" id="record">Guardar medición</button
+            ><a id="view-results" href="resultados.html" class="secondary-link">Ver mis resultados →</a>
+          </div>
+          <p id="notice" class="notice" role="status"></p>
+          <button id="reset" class="quiet reset">↺ Restablecer condiciones</button>
+        </section>
+      </div>
+      <div class="bottom-hint" style="justify-content: flex-end">
+        <a href="modelo.html">¿Cómo funciona? ↗</a>
+      </div>
+      <dialog id="missions-dialog">
+        <div class="dialog-heading">
+          <h2>Elige un reto</h2>
+          <form method="dialog"><button class="quiet" aria-label="Cerrar retos">×</button></form>
+        </div>
+        <div id="mission-options"></div>
+      </dialog>
+    </main>
+    <footer>
+      <span class="footer-brand"
+        ><img src="logo.svg" width="18" height="18" alt="" />ParticleLab · Laboratorio de gases ideales</span
+      >
+    </footer>
+    <div id="toast" role="status" aria-live="polite"></div>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>

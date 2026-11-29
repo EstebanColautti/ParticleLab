@@ -1,136 +1,681 @@
-import { defaults,limits,pressure,particleCount,experiments,csv } from './model.js';
-import { ParticleField } from './particles.js';
-import { loadSession,saveSession,beginExperiment,recordMeasurement,completedValues,nextMissing } from './session.js';
-import { gases,rmsSpeed,missions,missionSolved,comparison } from './discovery.js';
-import { scenes,startScene,setSceneValue } from './scenes.js';
-import { normalizeControls,resetPhysicalControls,effectiveRms,pressureDisplay } from './environment.js';
-import { initTuning } from './tuning.js';
-import { enhanceSelects } from './themed-select.js';
-const $=id=>document.getElementById(id),page=document.body.dataset.page;
-const session=loadSession(sessionStorage);
-session.controls=normalizeControls(session.controls);
-const names={T:'Temperatura',V:'Volumen',n:'Cantidad de gas'},units={T:'K',V:'L',n:'mol'},increments={T:1,V:.1,n:.001};
-const fmt=(key,value)=>Number(value.toFixed(key==='n'?5:key==='V'?3:2)).toString();
-const persist=()=>saveSession(sessionStorage,session);
-function updateCount(){$('nav-count').textContent=session.records.length;$('nav-count').hidden=!session.records.length;}
-function toast(message){$('toast').textContent=message;$('toast').classList.add('visible');clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').classList.remove('visible'),2600);}
-document.querySelector(`[data-nav="${page}"]`)?.setAttribute('aria-current','page');updateCount();
-if(page==='lab')initLab();if(page==='results')initResults();
+import { defaults, limits, pressure, particleCount, experiments, csv } from "./model.js";
+import { ParticleField } from "./particles.js";
+import {
+  loadSession,
+  saveSession,
+  beginExperiment,
+  recordMeasurement,
+  completedValues,
+  nextMissing,
+} from "./session.js";
+import { gases, rmsSpeed, missions, missionSolved, comparison } from "./discovery.js";
+import { scenes, startScene, setSceneValue } from "./scenes.js";
+import { normalizeControls, resetPhysicalControls, effectiveRms, pressureDisplay } from "./environment.js";
+import { initTuning } from "./tuning.js";
+import { enhanceSelects } from "./themed-select.js";
+const $ = (id) => document.getElementById(id),
+  page = document.body.dataset.page;
+const session = loadSession(sessionStorage);
+session.controls = normalizeControls(session.controls);
+const names = { T: "Temperatura", V: "Volumen", n: "Cantidad de gas" },
+  units = { T: "K", V: "L", n: "mol" },
+  increments = { T: 1, V: 0.1, n: 0.001 };
+const fmt = (key, value) => Number(value.toFixed(key === "n" ? 5 : key === "V" ? 3 : 2)).toString();
+const persist = () => saveSession(sessionStorage, session);
+function updateCount() {
+  $("nav-count").textContent = session.records.length;
+  $("nav-count").hidden = !session.records.length;
+}
+function toast(message) {
+  $("toast").textContent = message;
+  $("toast").classList.add("visible");
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => $("toast").classList.remove("visible"), 2600);
+}
+document.querySelector(`[data-nav="${page}"]`)?.setAttribute("aria-current", "page");
+updateCount();
+if (page === "lab") initLab();
+if (page === "results") initResults();
 
-function initLab(){
-  const request=new URLSearchParams(location.search).get('iniciar');if(request&&experiments[request]){beginExperiment(session,request);session.paused=false;persist();history.replaceState(null,'','simulador.html');}
-  const sceneRequest=new URLSearchParams(location.search).get('situacion');if(scenes[sceneRequest]){startScene(session,sceneRequest);session.paused=false;persist();history.replaceState(null,'','simulador.html');}
-  if(!scenes[session.scene])session.scene=null;
-  const getScene=()=>scenes[session.scene];
-  const displayValue=(key,value)=>key==='T'&&session.temperatureUnit!=='K'?Number((value-273.15).toFixed(2)):value;
-  const displayUnit=key=>key==='T'&&session.temperatureUnit!=='K'?'°C':units[key];
-  const displayFormat=(key,value)=>key==='T'?String(displayValue(key,value)):fmt(key,value);
-  const media=matchMedia('(prefers-reduced-motion: reduce)');
-  const field=new ParticleField($('particles'),()=>session.state);field.paused=session.paused;field.reduced=session.reduced||media.matches;field.gas=gases[session.gas]?session.gas:'Ne';field.trace=session.trace;
-  session.gas=field.gas;session.solved=Array.isArray(session.solved)?session.solved.filter(id=>missions.some(m=>m.id===id)):[];if(!missions.some(m=>m.id===session.mission))session.mission=null;
-  $('gas-select').value=session.gas;$('gas-select').addEventListener('change',()=>{session.gas=$('gas-select').value;field.gas=session.gas;field.trail=[];persist();update();toast('A la misma T, V y n, cambiar de gas no altera la presión ideal.');});
-  $('trace').setAttribute('aria-pressed',String(session.trace));$('trace').textContent=session.trace?'◎ Siguiendo partícula':'◎ Seguir una partícula';$('trace').addEventListener('click',()=>{session.trace=!session.trace;field.trace=session.trace;field.trail=[];$('trace').setAttribute('aria-pressed',String(session.trace));$('trace').textContent=session.trace?'◎ Siguiendo partícula':'◎ Seguir una partícula';persist();});
-  $('reduce').checked=field.reduced;$('reduce').addEventListener('change',()=>{session.reduced=$('reduce').checked;field.reduced=session.reduced;persist();});
-  let invalid=false,complete=false,tuning;
-  function drawVariables(){
-    const tabs=document.querySelector('.variable-tabs');tabs.replaceChildren();
-    for(const key of ['T','V','n']){const b=document.createElement('button');b.type='button';b.className='variable-tab';b.dataset.axis=key;b.setAttribute('aria-pressed',String(session.axis===key));b.disabled=(!!session.mission&&missions.find(m=>m.id===session.mission)?.axis!==key)||(!!getScene()&&getScene().axis!==key);b.innerHTML=`<span>${names[key]}</span><strong>${displayFormat(key,session.state[key])} <small>${displayUnit(key)}</small></strong>`;b.addEventListener('click',()=>{session.axis=key;invalid=false;persist();drawVariables();drawControl();update();});tabs.append(b);}
+function initLab() {
+  const request = new URLSearchParams(location.search).get("iniciar");
+  if (request && experiments[request]) {
+    beginExperiment(session, request);
+    session.paused = false;
+    persist();
+    history.replaceState(null, "", "simulador.html");
   }
-  function drawControl(){
-    $('control-fields').replaceChildren();if(session.mode!=='free')return;
-    const key=session.axis,scene=getScene(),range=scene?.range||limits[key],[min,max]=range.map(v=>displayValue(key,v)),step=key==='T'?.01:key==='V'?.01:increments[key];
-    $('control-fields').innerHTML=`<div class="value-editor"><label class="sr-only" for="value-number">${names[key]} en ${displayUnit(key)}</label><input id="value-number" type="number" min="${min}" max="${max}" step="${step}" value="${displayFormat(key,session.state[key])}" aria-describedby="value-error">${key==='T'?`<button class="outline unit-toggle" id="temperature-unit" aria-label="Cambiar unidad de temperatura">${displayUnit(key)} ⇄</button>`:`<span>${units[key]}</span>`}</div><input id="value-range" type="range" min="${min}" max="${max}" step="${step}" value="${displayValue(key,session.state[key])}" aria-label="${names[key]} en ${displayUnit(key)}"><div class="range-labels"><span>${min} ${displayUnit(key)}</span><span>${max} ${displayUnit(key)}</span></div><p id="value-error" role="alert"></p>`;
-    if(key==='T')$('temperature-unit').addEventListener('click',()=>{session.temperatureUnit=session.temperatureUnit==='K'?'C':'K';invalid=false;persist();drawVariables();drawControl();update();$('temperature-unit').focus();});
-    for(const kind of ['number','range'])$('value-'+kind).addEventListener('input',()=>{
-      const input=$('value-'+kind),value=Number(input.value);invalid=input.value.trim()===''||!Number.isFinite(value)||value<min||value>max||input.validity.stepMismatch;
-      $('value-number').setAttribute('aria-invalid',String(invalid));$('value-error').textContent=invalid?`Usa un valor de ${min} a ${max} ${displayUnit(key)}.`:'';
-      $('mission-feedback').textContent='';if(invalid){$('record').disabled=true;$('check-mission').disabled=true;return;}const modelValue=key==='T'&&session.temperatureUnit!=='K'?Number((value+273.15).toFixed(5)):value;
-      session.state=scene?setSceneValue(scene,session.state,modelValue,session.controls.outsideP):{...session.state,[key]:modelValue};$('value-'+(kind==='number'?'range':'number')).value=value;persist();
-      for(const k of ['T','V','n'])document.querySelector(`[data-axis="${k}"] strong`).innerHTML=`${displayFormat(k,session.state[k])} <small>${displayUnit(k)}</small>`;update();
-    });
+  const sceneRequest = new URLSearchParams(location.search).get("situacion");
+  if (scenes[sceneRequest]) {
+    startScene(session, sceneRequest);
+    session.paused = false;
+    persist();
+    history.replaceState(null, "", "simulador.html");
   }
-  function update(){
-    const exp=experiments[session.mode],guided=session.mode!=='free',scene=getScene(),cfg=session.controls;field.scene=scene;field.maxVolume=scene?.shape==='ball'?12:scene?.maxVolume||30;field.controls=cfg;
-    document.querySelectorAll('#free-controls .control-caption').forEach(el=>el.hidden=!!scene);$('reset').textContent=scene?'↺ Reiniciar esta situación':'↺ Restablecer condiciones';
-    $('scene-actions').hidden=!scene;$('scene-info').hidden=!scene;
-    document.querySelector('.pressure>.eyebrow').textContent=scene?'PRESIÓN INTERIOR':'PRESIÓN CALCULADA';
-    if(scene){$('scene-minus').textContent=scene.minus;$('scene-plus').textContent=scene.plus;$('scene-limit').textContent=scene.limit;$('scene-minus').disabled=session.state[scene.axis]<=scene.range[0]+1e-8;$('scene-plus').disabled=session.state[scene.axis]>=scene.range[1]-1e-8;for(const [id,isPrimary] of [['scene-minus',scene.shape==='pump'],['scene-plus',scene.shape!=='pump']]){$(id).classList.toggle('primary',isPrimary);$(id).classList.toggle('outline',!isPrimary);}}
-    const piston=$('piston-handle'),pistonRange=scene?.shape==='pump'?scene.range:limits.V;
-    piston.hidden=guided||(!!scene&&scene.shape!=='pump')||(!!session.mission&&session.axis!=='V');piston.style.left=`calc(${100*session.state.V/field.maxVolume}% + ${12-44*session.state.V/field.maxVolume}px)`;
-    piston.setAttribute('aria-valuemin',pistonRange[0]);piston.setAttribute('aria-valuemax',pistonRange[1]);piston.setAttribute('aria-valuenow',session.state.V);piston.setAttribute('aria-valuetext',`${session.state.V.toFixed(2)} litros`);
-    document.querySelector('.scale').textContent=scene?({pump:'ARRASTRA EL ÉMBOLO',ball:'VOLUMEN CONSTANTE',bottle:'BOTELLA CERRADA',balloon:'PRESIÓN CONSTANTE'}[scene.shape]):'VOLUMEN VARIABLE →';
-    $('free-controls').hidden=guided;$('guided-controls').hidden=!guided;$('reset').hidden=guided;
-    $('pressure').textContent=pressureDisplay(pressure(session.state),cfg.pressureUnit).toFixed(cfg.pressureUnit==='kPa'?2:5);document.querySelector('.pressure>div>span').textContent=cfg.pressureUnit;$('particle-count').textContent=Math.max(30,Math.min(450,Math.round(particleCount(session.state.n)*cfg.detail)));
-    $('rms-readout').textContent=`vᵣₘₛ ≈ ${Math.round(effectiveRms(session.state.T,session.gas,cfg.helium))} m/s`;
-    const airOption=$('gas-select').querySelector('[value="Air"]'),airLabel=cfg.helium>0?`Aire + ${Math.round(cfg.helium*100)} % He`:'Aire';if(airOption.textContent!==airLabel)airOption.textContent=airLabel;
-    const ref=session.reference;$('comparison-panel').hidden=!ref;$('pin-reference').textContent=ref?'↺ Actualizar referencia':'＋ Comparar con este estado';
-    if(ref){const expansion=scene?.shape==='balloon';$('reference-pressure').previousElementSibling.textContent=expansion?'Volumen de referencia':'Presión de referencia';$('reference-pressure').textContent=expansion?`${fmt('V',ref.V)} L`:`${pressure(ref).toFixed(5)} atm`;$('comparison-ratio').textContent=`${(expansion?session.state.V/ref.V:comparison(ref,session.state)).toFixed(2)}×`;}
+  if (!scenes[session.scene]) session.scene = null;
+  const getScene = () => scenes[session.scene];
+  const displayValue = (key, value) =>
+    key === "T" && session.temperatureUnit !== "K" ? Number((value - 273.15).toFixed(2)) : value;
+  const displayUnit = (key) => (key === "T" && session.temperatureUnit !== "K" ? "°C" : units[key]);
+  const displayFormat = (key, value) => (key === "T" ? String(displayValue(key, value)) : fmt(key, value));
+  const media = matchMedia("(prefers-reduced-motion: reduce)");
+  const field = new ParticleField($("particles"), () => session.state);
+  field.paused = session.paused;
+  field.reduced = session.reduced || media.matches;
+  field.gas = gases[session.gas] ? session.gas : "Ne";
+  field.trace = session.trace;
+  session.gas = field.gas;
+  session.solved = Array.isArray(session.solved)
+    ? session.solved.filter((id) => missions.some((m) => m.id === id))
+    : [];
+  if (!missions.some((m) => m.id === session.mission)) session.mission = null;
+  $("gas-select").value = session.gas;
+  $("gas-select").addEventListener("change", () => {
+    session.gas = $("gas-select").value;
+    field.gas = session.gas;
+    field.trail = [];
+    persist();
+    update();
+    toast("A la misma T, V y n, cambiar de gas no altera la presión ideal.");
+  });
+  $("trace").setAttribute("aria-pressed", String(session.trace));
+  $("trace").textContent = session.trace ? "◎ Siguiendo partícula" : "◎ Seguir una partícula";
+  $("trace").addEventListener("click", () => {
+    session.trace = !session.trace;
+    field.trace = session.trace;
+    field.trail = [];
+    $("trace").setAttribute("aria-pressed", String(session.trace));
+    $("trace").textContent = session.trace ? "◎ Siguiendo partícula" : "◎ Seguir una partícula";
+    persist();
+  });
+  $("reduce").checked = field.reduced;
+  $("reduce").addEventListener("change", () => {
+    session.reduced = $("reduce").checked;
+    field.reduced = session.reduced;
+    persist();
+  });
+  let invalid = false,
+    complete = false,
+    tuning;
+  function drawVariables() {
+    const tabs = document.querySelector(".variable-tabs");
+    tabs.replaceChildren();
+    for (const key of ["T", "V", "n"]) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "variable-tab";
+      b.dataset.axis = key;
+      b.setAttribute("aria-pressed", String(session.axis === key));
+      b.disabled =
+        (!!session.mission && missions.find((m) => m.id === session.mission)?.axis !== key) ||
+        (!!getScene() && getScene().axis !== key);
+      b.innerHTML = `<span>${names[key]}</span><strong>${displayFormat(key, session.state[key])} <small>${displayUnit(key)}</small></strong>`;
+      b.addEventListener("click", () => {
+        session.axis = key;
+        invalid = false;
+        persist();
+        drawVariables();
+        drawControl();
+        update();
+      });
+      tabs.append(b);
+    }
+  }
+  function drawControl() {
+    $("control-fields").replaceChildren();
+    if (session.mode !== "free") return;
+    const key = session.axis,
+      scene = getScene(),
+      range = scene?.range || limits[key],
+      [min, max] = range.map((v) => displayValue(key, v)),
+      step = key === "T" ? 0.01 : key === "V" ? 0.01 : increments[key];
+    $("control-fields").innerHTML =
+      `<div class="value-editor"><label class="sr-only" for="value-number">${names[key]} en ${displayUnit(key)}</label><input id="value-number" type="number" min="${min}" max="${max}" step="${step}" value="${displayFormat(key, session.state[key])}" aria-describedby="value-error">${key === "T" ? `<button class="outline unit-toggle" id="temperature-unit" aria-label="Cambiar unidad de temperatura">${displayUnit(key)} ⇄</button>` : `<span>${units[key]}</span>`}</div><input id="value-range" type="range" min="${min}" max="${max}" step="${step}" value="${displayValue(key, session.state[key])}" aria-label="${names[key]} en ${displayUnit(key)}"><div class="range-labels"><span>${min} ${displayUnit(key)}</span><span>${max} ${displayUnit(key)}</span></div><p id="value-error" role="alert"></p>`;
+    if (key === "T")
+      $("temperature-unit").addEventListener("click", () => {
+        session.temperatureUnit = session.temperatureUnit === "K" ? "C" : "K";
+        invalid = false;
+        persist();
+        drawVariables();
+        drawControl();
+        update();
+        $("temperature-unit").focus();
+      });
+    for (const kind of ["number", "range"])
+      $("value-" + kind).addEventListener("input", () => {
+        const input = $("value-" + kind),
+          value = Number(input.value);
+        invalid =
+          input.value.trim() === "" ||
+          !Number.isFinite(value) ||
+          value < min ||
+          value > max ||
+          input.validity.stepMismatch;
+        $("value-number").setAttribute("aria-invalid", String(invalid));
+        $("value-error").textContent = invalid ? `Usa un valor de ${min} a ${max} ${displayUnit(key)}.` : "";
+        $("mission-feedback").textContent = "";
+        if (invalid) {
+          $("record").disabled = true;
+          $("check-mission").disabled = true;
+          return;
+        }
+        const modelValue =
+          key === "T" && session.temperatureUnit !== "K" ? Number((value + 273.15).toFixed(5)) : value;
+        session.state = scene
+          ? setSceneValue(scene, session.state, modelValue, session.controls.outsideP)
+          : { ...session.state, [key]: modelValue };
+        $("value-" + (kind === "number" ? "range" : "number")).value = value;
+        persist();
+        for (const k of ["T", "V", "n"])
+          document.querySelector(`[data-axis="${k}"] strong`).innerHTML =
+            `${displayFormat(k, session.state[k])} <small>${displayUnit(k)}</small>`;
+        update();
+      });
+  }
+  function update() {
+    const exp = experiments[session.mode],
+      guided = session.mode !== "free",
+      scene = getScene(),
+      cfg = session.controls;
+    field.scene = scene;
+    field.maxVolume = scene?.shape === "ball" ? 12 : scene?.maxVolume || 30;
+    field.controls = cfg;
+    document.querySelectorAll("#free-controls .control-caption").forEach((el) => (el.hidden = !!scene));
+    $("reset").textContent = scene ? "↺ Reiniciar esta situación" : "↺ Restablecer condiciones";
+    $("scene-actions").hidden = !scene;
+    $("scene-info").hidden = !scene;
+    document.querySelector(".pressure>.eyebrow").textContent = scene
+      ? "PRESIÓN INTERIOR"
+      : "PRESIÓN CALCULADA";
+    if (scene) {
+      $("scene-minus").textContent = scene.minus;
+      $("scene-plus").textContent = scene.plus;
+      $("scene-limit").textContent = scene.limit;
+      $("scene-minus").disabled = session.state[scene.axis] <= scene.range[0] + 1e-8;
+      $("scene-plus").disabled = session.state[scene.axis] >= scene.range[1] - 1e-8;
+      for (const [id, isPrimary] of [
+        ["scene-minus", scene.shape === "pump"],
+        ["scene-plus", scene.shape !== "pump"],
+      ]) {
+        $(id).classList.toggle("primary", isPrimary);
+        $(id).classList.toggle("outline", !isPrimary);
+      }
+    }
+    const piston = $("piston-handle"),
+      pistonRange = scene?.shape === "pump" ? scene.range : limits.V;
+    piston.hidden =
+      guided || (!!scene && scene.shape !== "pump") || (!!session.mission && session.axis !== "V");
+    piston.style.left = `calc(${(100 * session.state.V) / field.maxVolume}% + ${12 - (44 * session.state.V) / field.maxVolume}px)`;
+    piston.setAttribute("aria-valuemin", pistonRange[0]);
+    piston.setAttribute("aria-valuemax", pistonRange[1]);
+    piston.setAttribute("aria-valuenow", session.state.V);
+    piston.setAttribute("aria-valuetext", `${session.state.V.toFixed(2)} litros`);
+    document.querySelector(".scale").textContent = scene
+      ? {
+          pump: "ARRASTRA EL ÉMBOLO",
+          ball: "VOLUMEN CONSTANTE",
+          bottle: "BOTELLA CERRADA",
+          balloon: "PRESIÓN CONSTANTE",
+        }[scene.shape]
+      : "VOLUMEN VARIABLE →";
+    $("free-controls").hidden = guided;
+    $("guided-controls").hidden = !guided;
+    $("reset").hidden = guided;
+    $("pressure").textContent = pressureDisplay(pressure(session.state), cfg.pressureUnit).toFixed(
+      cfg.pressureUnit === "kPa" ? 2 : 5,
+    );
+    document.querySelector(".pressure>div>span").textContent = cfg.pressureUnit;
+    $("particle-count").textContent = Math.max(
+      30,
+      Math.min(450, Math.round(particleCount(session.state.n) * cfg.detail)),
+    );
+    $("rms-readout").textContent =
+      `vᵣₘₛ ≈ ${Math.round(effectiveRms(session.state.T, session.gas, cfg.helium))} m/s`;
+    const airOption = $("gas-select").querySelector('[value="Air"]'),
+      airLabel = cfg.helium > 0 ? `Aire + ${Math.round(cfg.helium * 100)} % He` : "Aire";
+    if (airOption.textContent !== airLabel) airOption.textContent = airLabel;
+    const ref = session.reference;
+    $("comparison-panel").hidden = !ref;
+    $("pin-reference").textContent = ref ? "↺ Actualizar referencia" : "＋ Comparar con este estado";
+    if (ref) {
+      const expansion = scene?.shape === "balloon";
+      $("reference-pressure").previousElementSibling.textContent = expansion
+        ? "Volumen de referencia"
+        : "Presión de referencia";
+      $("reference-pressure").textContent = expansion
+        ? `${fmt("V", ref.V)} L`
+        : `${pressure(ref).toFixed(5)} atm`;
+      $("comparison-ratio").textContent =
+        `${(expansion ? session.state.V / ref.V : comparison(ref, session.state)).toFixed(2)}×`;
+    }
     renderMission();
     tuning?.sync();
-    $('pause').textContent=field.paused?'▷ Reanudar':'Ⅱ Pausar';$('pause').setAttribute('aria-pressed',String(field.paused));$('animation-status').textContent=field.paused?'En pausa':'En movimiento';
-    $('lab-eyebrow').hidden=!!scene;$('lab-eyebrow').textContent=guided?exp.name.toUpperCase():'EXPLORACIÓN LIBRE';$('lab-title').textContent=scene?scene.title:guided?exp.question:'¿Qué quieres cambiar?';
-    $('lab-link').textContent=guided?'Salir al modo libre →':'Elegir otra situación →';$('lab-link').href=guided?'simulador.html?iniciar=free':'situaciones.html';
-    if(!guided){
-      const texts={T:'Más temperatura → más presión, si mantienes el volumen y la cantidad de gas.',V:'Más volumen → menos presión, si mantienes la temperatura y la cantidad de gas.',n:'Más gas → más presión, si mantienes la temperatura y el volumen.'};
-      const count=session.records.filter(r=>r.mode==='free'&&(r.scene||null)===(session.scene||null)).length;$('change-explanation').textContent=scene?scene.explanation:texts[session.axis];$('record').textContent='Guardar este momento';$('record').disabled=invalid;$('notice').textContent=`${count} ${count===1?'registro guardado':'registros guardados'}`;complete=false;return;
+    $("pause").textContent = field.paused ? "▷ Reanudar" : "Ⅱ Pausar";
+    $("pause").setAttribute("aria-pressed", String(field.paused));
+    $("animation-status").textContent = field.paused ? "En pausa" : "En movimiento";
+    $("lab-eyebrow").hidden = !!scene;
+    $("lab-eyebrow").textContent = guided ? exp.name.toUpperCase() : "EXPLORACIÓN LIBRE";
+    $("lab-title").textContent = scene ? scene.title : guided ? exp.question : "¿Qué quieres cambiar?";
+    $("lab-link").textContent = guided ? "Salir al modo libre →" : "Elegir otra situación →";
+    $("lab-link").href = guided ? "simulador.html?iniciar=free" : "situaciones.html";
+    if (!guided) {
+      const texts = {
+        T: "Más temperatura → más presión, si mantienes el volumen y la cantidad de gas.",
+        V: "Más volumen → menos presión, si mantienes la temperatura y la cantidad de gas.",
+        n: "Más gas → más presión, si mantienes la temperatura y el volumen.",
+      };
+      const count = session.records.filter(
+        (r) => r.mode === "free" && (r.scene || null) === (session.scene || null),
+      ).length;
+      $("change-explanation").textContent = scene ? scene.explanation : texts[session.axis];
+      $("record").textContent = "Guardar este momento";
+      $("record").disabled = invalid;
+      $("notice").textContent = `${count} ${count === 1 ? "registro guardado" : "registros guardados"}`;
+      complete = false;
+      return;
     }
-    const done=completedValues(session);$('progress').textContent=`${done.length} de 5 guardadas`;$('step-label').textContent=complete?'EXPERIMENTO COMPLETO':`PASO ${session.step+1} DE 5`;
-    $('steps').replaceChildren();exp.values.forEach((value,i)=>{const b=document.createElement('button');b.className='step'+(i===session.step?' current':'')+(done.includes(value)?' done':'');b.textContent=done.includes(value)?'✓':String(i+1);b.setAttribute('aria-label',`Paso ${i+1}: ${fmt(exp.axis,value)} ${exp.unit}${done.includes(value)?', guardado':''}`);if(i===session.step&&!complete)b.setAttribute('aria-current','step');b.addEventListener('click',()=>{session.step=i;session.state={...defaults,...exp.locks,[exp.axis]:value};complete=false;persist();update();});$('steps').append(b);});
-    $('target-value').textContent=complete?'¡Serie completa!':`${names[exp.axis]}: ${fmt(exp.axis,session.state[exp.axis])} ${exp.unit}`;
-    $('fixed-values').textContent='Constantes: '+Object.entries(exp.locks).map(([key,v])=>`${names[key].toLowerCase()} ${fmt(key,v)} ${units[key]}`).join(' · ');
-    $('change-explanation').textContent=complete?'Tus cinco mediciones están listas. Ahora puedes ver el patrón en la gráfica.':'Observa el gas con este valor. Al guardar, prepararemos la siguiente condición.';
-    $('record').disabled=false;$('record').textContent=complete?'Ver resultados →':(done.includes(session.state[exp.axis])?'Actualizar medición y continuar':'Guardar y continuar →');
-    $('view-results').hidden=complete;$('notice').textContent=complete?'Puedes volver a cualquier paso para revisar o actualizar un dato.':'Las condiciones ya guardadas aparecen con una marca ✓.';
+    const done = completedValues(session);
+    $("progress").textContent = `${done.length} de 5 guardadas`;
+    $("step-label").textContent = complete ? "EXPERIMENTO COMPLETO" : `PASO ${session.step + 1} DE 5`;
+    $("steps").replaceChildren();
+    exp.values.forEach((value, i) => {
+      const b = document.createElement("button");
+      b.className = "step" + (i === session.step ? " current" : "") + (done.includes(value) ? " done" : "");
+      b.textContent = done.includes(value) ? "✓" : String(i + 1);
+      b.setAttribute(
+        "aria-label",
+        `Paso ${i + 1}: ${fmt(exp.axis, value)} ${exp.unit}${done.includes(value) ? ", guardado" : ""}`,
+      );
+      if (i === session.step && !complete) b.setAttribute("aria-current", "step");
+      b.addEventListener("click", () => {
+        session.step = i;
+        session.state = { ...defaults, ...exp.locks, [exp.axis]: value };
+        complete = false;
+        persist();
+        update();
+      });
+      $("steps").append(b);
+    });
+    $("target-value").textContent = complete
+      ? "¡Serie completa!"
+      : `${names[exp.axis]}: ${fmt(exp.axis, session.state[exp.axis])} ${exp.unit}`;
+    $("fixed-values").textContent =
+      "Constantes: " +
+      Object.entries(exp.locks)
+        .map(([key, v]) => `${names[key].toLowerCase()} ${fmt(key, v)} ${units[key]}`)
+        .join(" · ");
+    $("change-explanation").textContent = complete
+      ? "Tus cinco mediciones están listas. Ahora puedes ver el patrón en la gráfica."
+      : "Observa el gas con este valor. Al guardar, prepararemos la siguiente condición.";
+    $("record").disabled = false;
+    $("record").textContent = complete
+      ? "Ver resultados →"
+      : done.includes(session.state[exp.axis])
+        ? "Actualizar medición y continuar"
+        : "Guardar y continuar →";
+    $("view-results").hidden = complete;
+    $("notice").textContent = complete
+      ? "Puedes volver a cualquier paso para revisar o actualizar un dato."
+      : "Las condiciones ya guardadas aparecen con una marca ✓.";
   }
-  $('pause').addEventListener('click',()=>{field.paused=!field.paused;session.paused=field.paused;persist();update();});
-  $('reset').addEventListener('click',()=>{session.state={...(getScene()?.start||defaults)};session.controls=resetPhysicalControls(session.controls);tuning?.resetErrors();session.mission=null;session.paused=false;field.paused=false;invalid=false;persist();drawVariables();drawControl();update();toast('Volviste al estado inicial. Tus registros se conservan.');});
-  $('record').addEventListener('click',()=>{if(invalid)return;if(complete){location.href='resultados.html';return;}const row=recordMeasurement(session);persist();updateCount();
-    if(session.mode==='free'){update();toast(`Medición guardada · ${row.P.toFixed(5)} atm`);return;}
-    const next=nextMissing(session);if(next<0)complete=true;else{session.step=next;session.state[experiments[session.mode].axis]=experiments[session.mode].values[next];}persist();update();toast(complete?'Experimento completo. Tus resultados están listos.':`Medición guardada. Continúa con el paso ${next+1}.`);
+  $("pause").addEventListener("click", () => {
+    field.paused = !field.paused;
+    session.paused = field.paused;
+    persist();
+    update();
   });
-  function renderMission(){
-    const mission=missions.find(m=>m.id===session.mission);$('mission-panel').hidden=!mission;$('open-missions').hidden=session.mode!=='free';$('mission-score').textContent=`${session.solved.length}/${missions.length}`;
-    if(!mission)return;$('mission-tag').textContent='RETO RÁPIDO';$('mission-title').textContent=mission.title;$('mission-prompt').textContent=mission.prompt;$('mission-hint').textContent=mission.hint;$('mission-target').textContent=`${pressureDisplay(mission.target,session.controls.pressureUnit).toFixed(4)} ${session.controls.pressureUnit}`;
-    if(invalid)$('check-mission').disabled=true;else $('check-mission').disabled=false;
+  $("reset").addEventListener("click", () => {
+    session.state = { ...(getScene()?.start || defaults) };
+    session.controls = resetPhysicalControls(session.controls);
+    tuning?.resetErrors();
+    session.mission = null;
+    session.paused = false;
+    field.paused = false;
+    invalid = false;
+    persist();
+    drawVariables();
+    drawControl();
+    update();
+    toast("Volviste al estado inicial. Tus registros se conservan.");
+  });
+  $("record").addEventListener("click", () => {
+    if (invalid) return;
+    if (complete) {
+      location.href = "resultados.html";
+      return;
+    }
+    const row = recordMeasurement(session);
+    persist();
+    updateCount();
+    if (session.mode === "free") {
+      update();
+      toast(`Medición guardada · ${row.P.toFixed(5)} atm`);
+      return;
+    }
+    const next = nextMissing(session);
+    if (next < 0) complete = true;
+    else {
+      session.step = next;
+      session.state[experiments[session.mode].axis] = experiments[session.mode].values[next];
+    }
+    persist();
+    update();
+    toast(
+      complete
+        ? "Experimento completo. Tus resultados están listos."
+        : `Medición guardada. Continúa con el paso ${next + 1}.`,
+    );
+  });
+  function renderMission() {
+    const mission = missions.find((m) => m.id === session.mission);
+    $("mission-panel").hidden = !mission;
+    $("open-missions").hidden = session.mode !== "free";
+    $("mission-score").textContent = `${session.solved.length}/${missions.length}`;
+    if (!mission) return;
+    $("mission-tag").textContent = "RETO RÁPIDO";
+    $("mission-title").textContent = mission.title;
+    $("mission-prompt").textContent = mission.prompt;
+    $("mission-hint").textContent = mission.hint;
+    $("mission-target").textContent =
+      `${pressureDisplay(mission.target, session.controls.pressureUnit).toFixed(4)} ${session.controls.pressureUnit}`;
+    if (invalid) $("check-mission").disabled = true;
+    else $("check-mission").disabled = false;
   }
-  $('pin-reference').addEventListener('click',()=>{session.reference={...session.state};persist();update();toast('Referencia guardada. Cambia una variable y compara.');});
-  $('clear-reference').addEventListener('click',()=>{session.reference=null;persist();update();});
-  const randomMission=document.createElement('button');randomMission.id='random-mission';randomMission.className='outline random-mission';randomMission.textContent='✧ Probar un reto al azar';$('mission-options').before(randomMission);randomMission.addEventListener('click',()=>{const pending=missions.filter(m=>!session.solved.includes(m.id)),pool=pending.length?pending:missions,choice=pool[Math.floor(Math.random()*pool.length)];$('mission-options').querySelector(`[data-mission="${choice.id}"]`).click();});
-  $('open-missions').addEventListener('click',()=>{$('mission-options').replaceChildren();for(const mission of missions){const button=document.createElement('button');button.className='mission-option';button.dataset.mission=mission.id;button.innerHTML=`<strong>${mission.title}${session.solved.includes(mission.id)?' ✓':''}</strong><span>${mission.prompt}</span>`;button.addEventListener('click',()=>{session.controls=resetPhysicalControls(session.controls);tuning?.resetErrors();session.mode='free';session.scene=null;session.mission=mission.id;session.axis=mission.axis;session.state={...mission.start};session.reference=null;invalid=false;complete=false;$('mission-feedback').textContent='';$('missions-dialog').close();persist();drawVariables();drawControl();update();$('mission-title').focus();});$('mission-options').append(button);}$('missions-dialog').showModal();});
-  $('check-mission').addEventListener('click',()=>{const mission=missions.find(m=>m.id===session.mission);if(!mission||invalid)return;if(missionSolved(mission,session.state)){if(!session.solved.includes(mission.id)){session.solved.push(mission.id);field.burst=1;}$('mission-feedback').textContent=`✓ ¡Objetivo conseguido! ${mission.why}`;persist();renderMission();}else{$('mission-feedback').textContent=pressure(session.state)>mission.target?'Tu presión aún es demasiado alta. Ajusta la variable y vuelve a comprobar.':'Tu presión aún es demasiado baja. Ajusta la variable y vuelve a comprobar.';}});
-  $('leave-mission').addEventListener('click',()=>{session.mission=null;persist();drawVariables();drawControl();update();});
-  function changeScene(direction){const scene=getScene();if(!scene)return;const step=scene.axis==='n'?session.controls.pulse:scene.axis==='T'?session.controls.temperatureStep:session.controls.pistonStep;const value=Math.max(scene.range[0],Math.min(scene.range[1],Number((session.state[scene.axis]+direction*step).toFixed(5))));session.state=setSceneValue(scene,session.state,value,session.controls.outsideP);invalid=false;persist();drawVariables();drawControl();update();}
-  $('scene-minus').addEventListener('click',()=>changeScene(-1));$('scene-plus').addEventListener('click',()=>changeScene(1));
-  function movePiston(value){const scene=getScene(),range=scene?.shape==='pump'?scene.range:limits.V;value=Number(Math.max(range[0],Math.min(range[1],value)).toFixed(2));session.axis='V';session.state=scene?setSceneValue(scene,session.state,value,session.controls.outsideP):{...session.state,V:value};invalid=false;$('mission-feedback').textContent='';persist();drawVariables();drawControl();update();}
-  const handle=$('piston-handle');handle.addEventListener('pointerdown',ev=>{handle.setPointerCapture(ev.pointerId);});handle.addEventListener('pointermove',ev=>{if(!handle.hasPointerCapture(ev.pointerId))return;const rect=$('particles').getBoundingClientRect();movePiston(field.maxVolume*(ev.clientX-rect.left-22)/(rect.width-44));});handle.addEventListener('pointerup',ev=>{if(handle.hasPointerCapture(ev.pointerId))handle.releasePointerCapture(ev.pointerId);});handle.addEventListener('keydown',ev=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(ev.key)){ev.preventDefault();const range=getScene()?.range||limits.V;movePiston(ev.key==='Home'?range[0]:ev.key==='End'?range[1]:session.state.V+(ev.key==='ArrowRight'?1:-1)*(getScene()?.step||.1));}});
-  tuning=initTuning({session,field,getScene,isLocked:()=>session.mode!=='free'||!!session.mission,notify:toast,onChange:redraw=>{invalid=false;persist();if(redraw){drawVariables();drawControl();}update();}});
-  complete=session.mode!=='free'&&nextMissing(session)<0;drawVariables();drawControl();update();
+  $("pin-reference").addEventListener("click", () => {
+    session.reference = { ...session.state };
+    persist();
+    update();
+    toast("Referencia guardada. Cambia una variable y compara.");
+  });
+  $("clear-reference").addEventListener("click", () => {
+    session.reference = null;
+    persist();
+    update();
+  });
+  const randomMission = document.createElement("button");
+  randomMission.id = "random-mission";
+  randomMission.className = "outline random-mission";
+  randomMission.textContent = "✧ Probar un reto al azar";
+  $("mission-options").before(randomMission);
+  randomMission.addEventListener("click", () => {
+    const pending = missions.filter((m) => !session.solved.includes(m.id)),
+      pool = pending.length ? pending : missions,
+      choice = pool[Math.floor(Math.random() * pool.length)];
+    $("mission-options").querySelector(`[data-mission="${choice.id}"]`).click();
+  });
+  $("open-missions").addEventListener("click", () => {
+    $("mission-options").replaceChildren();
+    for (const mission of missions) {
+      const button = document.createElement("button");
+      button.className = "mission-option";
+      button.dataset.mission = mission.id;
+      button.innerHTML = `<strong>${mission.title}${session.solved.includes(mission.id) ? " ✓" : ""}</strong><span>${mission.prompt}</span>`;
+      button.addEventListener("click", () => {
+        session.controls = resetPhysicalControls(session.controls);
+        tuning?.resetErrors();
+        session.mode = "free";
+        session.scene = null;
+        session.mission = mission.id;
+        session.axis = mission.axis;
+        session.state = { ...mission.start };
+        session.reference = null;
+        invalid = false;
+        complete = false;
+        $("mission-feedback").textContent = "";
+        $("missions-dialog").close();
+        persist();
+        drawVariables();
+        drawControl();
+        update();
+        $("mission-title").focus();
+      });
+      $("mission-options").append(button);
+    }
+    $("missions-dialog").showModal();
+  });
+  $("check-mission").addEventListener("click", () => {
+    const mission = missions.find((m) => m.id === session.mission);
+    if (!mission || invalid) return;
+    if (missionSolved(mission, session.state)) {
+      if (!session.solved.includes(mission.id)) {
+        session.solved.push(mission.id);
+        field.burst = 1;
+      }
+      $("mission-feedback").textContent = `✓ ¡Objetivo conseguido! ${mission.why}`;
+      persist();
+      renderMission();
+    } else {
+      $("mission-feedback").textContent =
+        pressure(session.state) > mission.target
+          ? "Tu presión aún es demasiado alta. Ajusta la variable y vuelve a comprobar."
+          : "Tu presión aún es demasiado baja. Ajusta la variable y vuelve a comprobar.";
+    }
+  });
+  $("leave-mission").addEventListener("click", () => {
+    session.mission = null;
+    persist();
+    drawVariables();
+    drawControl();
+    update();
+  });
+  function changeScene(direction) {
+    const scene = getScene();
+    if (!scene) return;
+    const step =
+      scene.axis === "n"
+        ? session.controls.pulse
+        : scene.axis === "T"
+          ? session.controls.temperatureStep
+          : session.controls.pistonStep;
+    const value = Math.max(
+      scene.range[0],
+      Math.min(scene.range[1], Number((session.state[scene.axis] + direction * step).toFixed(5))),
+    );
+    session.state = setSceneValue(scene, session.state, value, session.controls.outsideP);
+    invalid = false;
+    persist();
+    drawVariables();
+    drawControl();
+    update();
+  }
+  $("scene-minus").addEventListener("click", () => changeScene(-1));
+  $("scene-plus").addEventListener("click", () => changeScene(1));
+  function movePiston(value) {
+    const scene = getScene(),
+      range = scene?.shape === "pump" ? scene.range : limits.V;
+    value = Number(Math.max(range[0], Math.min(range[1], value)).toFixed(2));
+    session.axis = "V";
+    session.state = scene
+      ? setSceneValue(scene, session.state, value, session.controls.outsideP)
+      : { ...session.state, V: value };
+    invalid = false;
+    $("mission-feedback").textContent = "";
+    persist();
+    drawVariables();
+    drawControl();
+    update();
+  }
+  const handle = $("piston-handle");
+  handle.addEventListener("pointerdown", (ev) => {
+    handle.setPointerCapture(ev.pointerId);
+  });
+  handle.addEventListener("pointermove", (ev) => {
+    if (!handle.hasPointerCapture(ev.pointerId)) return;
+    const rect = $("particles").getBoundingClientRect();
+    movePiston((field.maxVolume * (ev.clientX - rect.left - 22)) / (rect.width - 44));
+  });
+  handle.addEventListener("pointerup", (ev) => {
+    if (handle.hasPointerCapture(ev.pointerId)) handle.releasePointerCapture(ev.pointerId);
+  });
+  handle.addEventListener("keydown", (ev) => {
+    if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(ev.key)) {
+      ev.preventDefault();
+      const range = getScene()?.range || limits.V;
+      movePiston(
+        ev.key === "Home"
+          ? range[0]
+          : ev.key === "End"
+            ? range[1]
+            : session.state.V + (ev.key === "ArrowRight" ? 1 : -1) * (getScene()?.step || 0.1),
+      );
+    }
+  });
+  tuning = initTuning({
+    session,
+    field,
+    getScene,
+    isLocked: () => session.mode !== "free" || !!session.mission,
+    notify: toast,
+    onChange: (redraw) => {
+      invalid = false;
+      persist();
+      if (redraw) {
+        drawVariables();
+        drawControl();
+      }
+      update();
+    },
+  });
+  complete = session.mode !== "free" && nextMissing(session) < 0;
+  drawVariables();
+  drawControl();
+  update();
 }
 
-function initResults(){
-  for(const [id,scene] of Object.entries(scenes)){const option=document.createElement('option');option.value='scene:'+id;option.textContent=scene.title;$('result-mode').append(option);}
-  let mode=session.scene?'scene:'+session.scene:session.mode;$('result-mode').value=mode;
-  const selectedScene=()=>mode.startsWith('scene:')?scenes[mode.slice(6)]:null;
-  const rowsForMode=()=>session.records.filter(row=>selectedScene()?row.scene===mode.slice(6):row.mode===mode&&!row.scene);
-  function render(){const rows=rowsForMode();$('row-count').textContent=`${rows.length} ${rows.length===1?'registro':'registros'}`;$('export').disabled=!session.records.length;$('results-empty').hidden=!!rows.length;$('results-content').hidden=!rows.length;
-    if(!rows.length)return;const scene=selectedScene(),invariants={free:['PV','atm·L',r=>r.P*r.V],boyle:['PV','atm·L',r=>r.P*r.V],temperature:['P/T','atm/K',r=>r.P/r.T],amount:['P/n','atm/mol',r=>r.P/r.n]},sceneInvariant={pump:invariants.boyle,ball:invariants.amount,bottle:invariants.temperature,balloon:['V/T','L/K',r=>r.V/r.T]},inv=scene?sceneInvariant[mode.slice(6)]:invariants[mode],showInvariant=!!scene||mode!=='free';
-    $('invariant-title').textContent=`${inv[0]} (${inv[1]})`;$('invariant-title').hidden=!showInvariant;$('rows').replaceChildren();
-    for(const row of rows){const tr=document.createElement('tr');const gasName=row.gas==='Air'&&row.helium>0?`Aire + ${Math.round(row.helium*100)}% He`:gases[row.gas]?.name||'Ideal';const values=[gasName,Number(row.T.toFixed(2)),Number(row.V.toFixed(3)),fmt('n',row.n),row.P.toFixed(5)];if(showInvariant)values.push(inv[2](row).toPrecision(5));for(const value of values){const td=document.createElement('td');td.textContent=value;tr.append(td);}$('rows').append(tr);}
-    $('interpretation').textContent=scene?scene.explanation+' '+scene.limit+' Si cambias el entorno o el recipiente, pueden variar otras condiciones: las cantidades PV, P/T o V/T no tienen por qué mantenerse constantes.':experiments[mode].interpretation;renderChart(rows,scene?'free':mode,scene);
+function initResults() {
+  for (const [id, scene] of Object.entries(scenes)) {
+    const option = document.createElement("option");
+    option.value = "scene:" + id;
+    option.textContent = scene.title;
+    $("result-mode").append(option);
   }
-  $('result-mode').addEventListener('change',()=>{mode=$('result-mode').value;render();});
-  $('export').addEventListener('click',()=>{if(!session.records.length)return;const url=URL.createObjectURL(new Blob([csv(session.records)],{type:'text/csv;charset=utf-8;'})),a=document.createElement('a');a.href=url;a.download='particlelab-mediciones.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('CSV descargado con todas tus mediciones.');});
-  $('clear').addEventListener('click',()=>$('delete-dialog').showModal());$('delete-dialog').addEventListener('close',()=>{if($('delete-dialog').returnValue!=='delete')return;const selected=new Set(rowsForMode());session.records=session.records.filter(r=>!selected.has(r));persist();updateCount();render();toast('Serie eliminada. Las demás se conservan.');});render();
+  let mode = session.scene ? "scene:" + session.scene : session.mode;
+  $("result-mode").value = mode;
+  const selectedScene = () => (mode.startsWith("scene:") ? scenes[mode.slice(6)] : null);
+  const rowsForMode = () =>
+    session.records.filter((row) =>
+      selectedScene() ? row.scene === mode.slice(6) : row.mode === mode && !row.scene,
+    );
+  function render() {
+    const rows = rowsForMode();
+    $("row-count").textContent = `${rows.length} ${rows.length === 1 ? "registro" : "registros"}`;
+    $("export").disabled = !session.records.length;
+    $("results-empty").hidden = !!rows.length;
+    $("results-content").hidden = !rows.length;
+    if (!rows.length) return;
+    const scene = selectedScene(),
+      invariants = {
+        free: ["PV", "atm·L", (r) => r.P * r.V],
+        boyle: ["PV", "atm·L", (r) => r.P * r.V],
+        temperature: ["P/T", "atm/K", (r) => r.P / r.T],
+        amount: ["P/n", "atm/mol", (r) => r.P / r.n],
+      },
+      sceneInvariant = {
+        pump: invariants.boyle,
+        ball: invariants.amount,
+        bottle: invariants.temperature,
+        balloon: ["V/T", "L/K", (r) => r.V / r.T],
+      },
+      inv = scene ? sceneInvariant[mode.slice(6)] : invariants[mode],
+      showInvariant = !!scene || mode !== "free";
+    $("invariant-title").textContent = `${inv[0]} (${inv[1]})`;
+    $("invariant-title").hidden = !showInvariant;
+    $("rows").replaceChildren();
+    for (const row of rows) {
+      const tr = document.createElement("tr");
+      const gasName =
+        row.gas === "Air" && row.helium > 0
+          ? `Aire + ${Math.round(row.helium * 100)}% He`
+          : gases[row.gas]?.name || "Ideal";
+      const values = [
+        gasName,
+        Number(row.T.toFixed(2)),
+        Number(row.V.toFixed(3)),
+        fmt("n", row.n),
+        row.P.toFixed(5),
+      ];
+      if (showInvariant) values.push(inv[2](row).toPrecision(5));
+      for (const value of values) {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.append(td);
+      }
+      $("rows").append(tr);
+    }
+    $("interpretation").textContent = scene
+      ? scene.explanation +
+        " " +
+        scene.limit +
+        " Si cambias el entorno o el recipiente, pueden variar otras condiciones: las cantidades PV, P/T o V/T no tienen por qué mantenerse constantes."
+      : experiments[mode].interpretation;
+    renderChart(rows, scene ? "free" : mode, scene);
+  }
+  $("result-mode").addEventListener("change", () => {
+    mode = $("result-mode").value;
+    render();
+  });
+  $("export").addEventListener("click", () => {
+    if (!session.records.length) return;
+    const url = URL.createObjectURL(new Blob([csv(session.records)], { type: "text/csv;charset=utf-8;" })),
+      a = document.createElement("a");
+    a.href = url;
+    a.download = "particlelab-mediciones.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    toast("CSV descargado con todas tus mediciones.");
+  });
+  $("clear").addEventListener("click", () => $("delete-dialog").showModal());
+  $("delete-dialog").addEventListener("close", () => {
+    if ($("delete-dialog").returnValue !== "delete") return;
+    const selected = new Set(rowsForMode());
+    session.records = session.records.filter((r) => !selected.has(r));
+    persist();
+    updateCount();
+    render();
+    toast("Serie eliminada. Las demás se conservan.");
+  });
+  render();
 }
-function renderChart(rows,mode,scene=null){
-  const exp=experiments[mode],axis=scene?.axis||(mode==='free'?session.axis:exp.axis),yKey=scene?.shape==='balloon'?'V':'P',celsius=mode==='free'&&axis==='T'&&session.temperatureUnit!=='K';$('chart-title').textContent=`${yKey==='V'?'Volumen':'Presión'} vs. ${names[axis].toLowerCase()}`;
-  const getX=row=>celsius?row[axis]-273.15:row[axis],xUnit=celsius?'°C':units[axis];
-  const w=900,h=310,l=80,r=25,t=20,b=55,[min,max]=(scene?.range||limits[axis]).map(v=>celsius?v-273.15:v),ymax=Math.max(...rows.map(r=>r[yKey]))*1.15;
-  const x=v=>l+(v-min)/(max-min)*(w-l-r),y=v=>h-b-v/ymax*(h-t-b);let html=`<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${yKey==='V'?'Volumen':'Presión'} frente a ${names[axis]}, ${rows.length} puntos"><title>Predicciones del modelo de gas ideal</title>`;
-  for(let i=0;i<=4;i++){const yy=ymax*i/4,xx=min+(max-min)*i/4;html+=`<line x1="${l}" x2="${w-r}" y1="${y(yy)}" y2="${y(yy)}" stroke="#443b52"/><text x="${l-12}" y="${y(yy)+5}" fill="#b5b0bf" text-anchor="end" font-size="13">${yy.toFixed(4)}</text><text x="${x(xx)}" y="${h-b+23}" fill="#b5b0bf" text-anchor="middle" font-size="13">${axis==='n'?xx.toFixed(3):Number(xx.toFixed(1))}</text>`;}
-  const first=rows[0],constantKeys=yKey==='V'?['n']:['T','V','n'].filter(k=>k!==axis),stable=rows.every(row=>constantKeys.every(k=>Math.abs(row[k]-first[k])<1e-9)&&(yKey!=='V'||Math.abs((row.outsideP??1)-(first.outsideP??1))<1e-9));
-  if((mode!=='free'||scene)&&rows.length>1&&stable)html+=`<polyline fill="none" stroke="#c6b8e8" stroke-width="2.5" points="${[...rows].sort((a,b)=>a[axis]-b[axis]).map(row=>`${x(getX(row))},${y(row[yKey])}`).join(' ')}"/>`;
-  for(const row of rows)html+=`<circle cx="${x(getX(row))}" cy="${y(row[yKey])}" r="5" fill="#c6b8e8"><title>${axis}: ${getX(row).toFixed(axis==='n'?3:2)} ${xUnit}; ${yKey}: ${row[yKey].toFixed(5)} ${yKey==='V'?'L':'atm'}</title></circle>`;
-  $('chart').innerHTML=html+`<text x="${(l+w-r)/2}" y="${h-5}" fill="#ded5e8" text-anchor="middle" font-size="14">${axis} (${xUnit})</text><text x="18" y="${(t+h-b)/2}" transform="rotate(-90 18 ${(t+h-b)/2})" fill="#ded5e8" text-anchor="middle" font-size="14">${yKey} (${yKey==='V'?'L':'atm'})</text></svg>`;
+function renderChart(rows, mode, scene = null) {
+  const exp = experiments[mode],
+    axis = scene?.axis || (mode === "free" ? session.axis : exp.axis),
+    yKey = scene?.shape === "balloon" ? "V" : "P",
+    celsius = mode === "free" && axis === "T" && session.temperatureUnit !== "K";
+  $("chart-title").textContent = `${yKey === "V" ? "Volumen" : "Presión"} vs. ${names[axis].toLowerCase()}`;
+  const getX = (row) => (celsius ? row[axis] - 273.15 : row[axis]),
+    xUnit = celsius ? "°C" : units[axis];
+  const w = 900,
+    h = 310,
+    l = 80,
+    r = 25,
+    t = 20,
+    b = 55,
+    [min, max] = (scene?.range || limits[axis]).map((v) => (celsius ? v - 273.15 : v)),
+    ymax = Math.max(...rows.map((r) => r[yKey])) * 1.15;
+  const x = (v) => l + ((v - min) / (max - min)) * (w - l - r),
+    y = (v) => h - b - (v / ymax) * (h - t - b);
+  let html = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${yKey === "V" ? "Volumen" : "Presión"} frente a ${names[axis]}, ${rows.length} puntos"><title>Predicciones del modelo de gas ideal</title>`;
+  for (let i = 0; i <= 4; i++) {
+    const yy = (ymax * i) / 4,
+      xx = min + ((max - min) * i) / 4;
+    html += `<line x1="${l}" x2="${w - r}" y1="${y(yy)}" y2="${y(yy)}" stroke="#443b52"/><text x="${l - 12}" y="${y(yy) + 5}" fill="#b5b0bf" text-anchor="end" font-size="13">${yy.toFixed(4)}</text><text x="${x(xx)}" y="${h - b + 23}" fill="#b5b0bf" text-anchor="middle" font-size="13">${axis === "n" ? xx.toFixed(3) : Number(xx.toFixed(1))}</text>`;
+  }
+  const first = rows[0],
+    constantKeys = yKey === "V" ? ["n"] : ["T", "V", "n"].filter((k) => k !== axis),
+    stable = rows.every(
+      (row) =>
+        constantKeys.every((k) => Math.abs(row[k] - first[k]) < 1e-9) &&
+        (yKey !== "V" || Math.abs((row.outsideP ?? 1) - (first.outsideP ?? 1)) < 1e-9),
+    );
+  if ((mode !== "free" || scene) && rows.length > 1 && stable)
+    html += `<polyline fill="none" stroke="#c6b8e8" stroke-width="2.5" points="${[...rows]
+      .sort((a, b) => a[axis] - b[axis])
+      .map((row) => `${x(getX(row))},${y(row[yKey])}`)
+      .join(" ")}"/>`;
+  for (const row of rows)
+    html += `<circle cx="${x(getX(row))}" cy="${y(row[yKey])}" r="5" fill="#c6b8e8"><title>${axis}: ${getX(row).toFixed(axis === "n" ? 3 : 2)} ${xUnit}; ${yKey}: ${row[yKey].toFixed(5)} ${yKey === "V" ? "L" : "atm"}</title></circle>`;
+  $("chart").innerHTML =
+    html +
+    `<text x="${(l + w - r) / 2}" y="${h - 5}" fill="#ded5e8" text-anchor="middle" font-size="14">${axis} (${xUnit})</text><text x="18" y="${(t + h - b) / 2}" transform="rotate(-90 18 ${(t + h - b) / 2})" fill="#ded5e8" text-anchor="middle" font-size="14">${yKey} (${yKey === "V" ? "L" : "atm"})</text></svg>`;
 }
 enhanceSelects();
