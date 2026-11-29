@@ -611,6 +611,65 @@ select {
   width: 100%;
   height: auto;
 }
+.chart-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.chart-tools .quiet[aria-pressed="true"] {
+  color: var(--mint);
+}
+.chart-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px 0 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.legend-point,
+.legend-theory {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--mint);
+}
+.legend-theory {
+  width: 24px;
+  height: 0;
+  border-radius: 0;
+  border-top: 2px dashed var(--muted);
+  background: none;
+  margin-left: 14px;
+}
+.summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin: 20px 0 0;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.summary > div {
+  display: block;
+}
+.summary dt {
+  width: auto;
+  font:
+    13px "Lora",
+    Georgia,
+    serif;
+  color: var(--muted);
+}
+.summary dd {
+  margin: 4px 0 0;
+  font-size: 19px;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
 .table-scroll {
   overflow-x: auto;
   max-height: 300px;

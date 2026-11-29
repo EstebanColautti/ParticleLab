@@ -17,6 +17,7 @@ import { normalizeControls, resetPhysicalControls, effectiveRms, pressureDisplay
 import { initTuning } from "./tuning.js";
 import { enhanceSelects } from "./themed-select.js";
 import { sig, niceTicks, yTicks } from "./format.js";
+import { invariantFor, isStable, summarize, theoryAt } from "./analysis.js";
 const $ = (id) => document.getElementById(id),
   page = document.body.dataset.page;
 const session = loadSession(sessionStorage);
@@ -572,21 +573,10 @@ function initResults() {
     $("results-content").hidden = !rows.length;
     if (!rows.length) return;
     const scene = selectedScene(),
-      invariants = {
-        free: ["PV", "atm·L", (r) => r.P * r.V],
-        boyle: ["PV", "atm·L", (r) => r.P * r.V],
-        temperature: ["P/T", "atm/K", (r) => r.P / r.T],
-        amount: ["P/n", "atm/mol", (r) => r.P / r.n],
-      },
-      sceneInvariant = {
-        pump: invariants.boyle,
-        ball: invariants.amount,
-        bottle: invariants.temperature,
-        balloon: ["V/T", "L/K", (r) => r.V / r.T],
-      },
-      inv = scene ? sceneInvariant[mode.slice(6)] : invariants[mode],
-      showInvariant = !!scene || mode !== "free";
-    $("invariant-title").textContent = `${inv[0]} (${inv[1]})`;
+      axis = chartAxis(rows, scene, mode),
+      inv = invariantFor(axis, scene?.shape),
+      showInvariant = !!scene || mode !== "free" || varyingKeys(rows).length === 1;
+    $("invariant-title").textContent = `${inv.label} (${inv.unit})`;
     $("invariant-title").hidden = !showInvariant;
     $("rows").replaceChildren();
     for (const row of rows) {
@@ -602,7 +592,7 @@ function initResults() {
         fmt("n", row.n),
         row.P.toFixed(5),
       ];
-      if (showInvariant) values.push(inv[2](row).toPrecision(5));
+      if (showInvariant) values.push(inv.value(row).toPrecision(5));
       for (const value of values) {
         const td = document.createElement("td");
         td.textContent = value;
@@ -619,7 +609,68 @@ function initResults() {
     if (!scene && mode === "free" && varyingKeys(rows).length > 1)
       $("interpretation").textContent +=
         " Estos registros cambian más de una variable, así que la gráfica no aísla una sola relación.";
-    renderChart(rows, scene ? "free" : mode, scene);
+    const yKey = scene?.shape === "balloon" ? "V" : "P",
+      stable = isStable(rows, axis, yKey);
+    $("linearize").hidden = axis !== "V" || yKey !== "P";
+    $("linearize").setAttribute("aria-pressed", String(linear));
+    $("summary").hidden = !showInvariant;
+    if (showInvariant) {
+      const { mean, deviation, theory } = summarize(rows, inv);
+      $("summary").innerHTML =
+        `<div><dt>${inv.label} promedio</dt><dd>${sig(mean)} ${inv.unit}</dd></div>` +
+        `<div><dt>Variación entre registros</dt><dd>${(deviation * 100).toFixed(2)} %</dd></div>` +
+        (stable
+          ? `<div><dt>Modelo (${inv.formula})</dt><dd>${sig(theory)} ${inv.unit}</dd></div>`
+          : `<div><dt>Modelo</dt><dd>Las condiciones cambiaron entre registros.</dd></div>`);
+    }
+    renderChart(rows, axis, yKey, scene, stable, linear && axis === "V" && yKey === "P");
+  }
+  let linear = false;
+  $("linearize").addEventListener("click", () => {
+    linear = !linear;
+    $("linearize").textContent = linear ? "Ver P vs. V" : "Ver P vs. 1/V";
+    render();
+  });
+  $("download-svg").addEventListener("click", () => download(chartSvg(), "image/svg+xml", "svg"));
+  $("download-png").addEventListener("click", () => {
+    const img = new Image(),
+      url = URL.createObjectURL(new Blob([chartSvg()], { type: "image/svg+xml" }));
+    img.onload = () => {
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width * 2;
+      canvas.height = img.height * 2;
+      canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(url);
+      canvas.toBlob((blob) => download(blob, "image/png", "png"));
+    };
+    img.src = url;
+  });
+  function chartSvg() {
+    const svg = $("chart").querySelector("svg").cloneNode(true),
+      bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const [, , width, height] = svg.getAttribute("viewBox").split(" ");
+    svg.setAttribute("width", width);
+    svg.setAttribute("height", height);
+    svg.setAttribute("font-family", "Lora, Georgia, serif");
+    bg.setAttribute("width", "100%");
+    bg.setAttribute("height", "100%");
+    bg.setAttribute("fill", chartColors().bg);
+    svg.prepend(bg);
+    return new XMLSerializer().serializeToString(svg);
+  }
+  function download(data, type, ext) {
+    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })),
+      a = document.createElement("a"),
+      name = $("chart-title")
+        .textContent.toLowerCase()
+        .normalize("NFD")
+        .replace(/[^a-z0-9̀-ͯ]+/g, "-")
+        .replace(/[̀-ͯ]/g, "");
+    a.href = url;
+    a.download = `particlelab-${name}.${ext}`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
   $("result-mode").addEventListener("change", () => {
     mode = $("result-mode").value;
@@ -646,50 +697,82 @@ function initResults() {
     render();
     toast("Serie eliminada. Las demás se conservan.");
   });
+  let width = $("chart").clientWidth;
+  addEventListener("resize", () => {
+    if (Math.abs($("chart").clientWidth - width) < 40) return;
+    width = $("chart").clientWidth;
+    render();
+  });
   render();
 }
-function renderChart(rows, mode, scene = null) {
-  const exp = experiments[mode],
-    varying = varyingKeys(rows),
-    freeAxis = varying.length === 1 ? varying[0] : session.axis,
-    axis = scene?.axis || (mode === "free" ? freeAxis : exp.axis),
-    yKey = scene?.shape === "balloon" ? "V" : "P",
-    celsius = mode === "free" && axis === "T" && session.temperatureUnit !== "K";
-  $("chart-title").textContent = `${yKey === "V" ? "Volumen" : "Presión"} vs. ${names[axis].toLowerCase()}`;
-  const getX = (row) => (celsius ? row[axis] - 273.15 : row[axis]),
-    xUnit = celsius ? "°C" : units[axis];
-  const w = 900,
-    h = 310,
-    l = 80,
+function chartAxis(rows, scene, mode) {
+  if (scene) return scene.axis;
+  if (mode !== "free") return experiments[mode].axis;
+  const varying = varyingKeys(rows);
+  return varying.length === 1 ? varying[0] : session.axis;
+}
+function chartColors() {
+  const css = getComputedStyle(document.body),
+    get = (name) => css.getPropertyValue(name).trim();
+  return {
+    bg: get("--panel"),
+    grid: get("--line"),
+    text: get("--muted"),
+    title: get("--ink"),
+    accent: get("--mint"),
+  };
+}
+function renderChart(rows, axis, yKey, scene, stable, linear) {
+  const c = chartColors(),
+    celsius = axis === "T" && session.temperatureUnit !== "K" && rows.every((r) => r.mode === "free"),
+    toX = (v) => (linear ? 1 / v : celsius ? v - 273.15 : v),
+    xUnit = linear ? "1/L" : celsius ? "°C" : units[axis],
+    xLabel = linear ? "1/V" : axis,
+    yName = yKey === "V" ? "Volumen" : "Presión";
+  $("chart-title").textContent = linear
+    ? "Presión vs. 1/volumen"
+    : `${yName} vs. ${names[axis].toLowerCase()}`;
+  // El ancho del SVG sigue al contenedor para que el texto no se encoja en móvil.
+  const w = Math.round(Math.min(900, Math.max(320, $("chart").clientWidth || 900))),
+    h = w < 600 ? 260 : 310,
+    l = w < 600 ? 62 : 80,
     r = 25,
     t = 20,
     b = 55,
-    [min, max] = (scene?.range || limits[axis]).map((v) => (celsius ? v - 273.15 : v)),
+    range = scene?.range || limits[axis],
+    [min, max] = linear
+      ? [0, Math.max(...rows.map((row) => 1 / row.V)) * 1.1]
+      : range.map((v) => (celsius ? v - 273.15 : v)),
     yAxis = yTicks(Math.max(...rows.map((r) => r[yKey])) * 1.05),
     ymax = yAxis.at(-1);
   const x = (v) => l + ((v - min) / (max - min)) * (w - l - r),
     y = (v) => h - b - (v / ymax) * (h - t - b);
-  let html = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${yKey === "V" ? "Volumen" : "Presión"} frente a ${names[axis]}, ${rows.length} puntos"><title>Predicciones del modelo de gas ideal</title>`;
+  let html = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${yName} frente a ${linear ? "1/volumen" : names[axis]}, ${rows.length} puntos"><title>Predicciones del modelo de gas ideal</title>`;
   for (const yy of yAxis)
-    html += `<line x1="${l}" x2="${w - r}" y1="${y(yy)}" y2="${y(yy)}" stroke="#443b52"/><text x="${l - 12}" y="${y(yy) + 5}" fill="#b5b0bf" text-anchor="end" font-size="13">${yy}</text>`;
+    html += `<line x1="${l}" x2="${w - r}" y1="${y(yy)}" y2="${y(yy)}" stroke="${c.grid}"/><text x="${l - 12}" y="${y(yy) + 5}" fill="${c.text}" text-anchor="end" font-size="13">${yy}</text>`;
   for (const xx of niceTicks(min, max))
-    html += `<text x="${x(xx)}" y="${h - b + 23}" fill="#b5b0bf" text-anchor="middle" font-size="13">${xx}</text>`;
-  const first = rows[0],
-    constantKeys = yKey === "V" ? ["n"] : ["T", "V", "n"].filter((k) => k !== axis),
-    stable = rows.every(
-      (row) =>
-        constantKeys.every((k) => Math.abs(row[k] - first[k]) < 1e-9) &&
-        (yKey !== "V" || Math.abs((row.outsideP ?? 1) - (first.outsideP ?? 1)) < 1e-9),
-    );
-  if ((mode !== "free" || scene) && rows.length > 1 && stable)
-    html += `<polyline fill="none" stroke="#c6b8e8" stroke-width="2.5" points="${[...rows]
-      .sort((a, b) => a[axis] - b[axis])
-      .map((row) => `${x(getX(row))},${y(row[yKey])}`)
+    html += `<text x="${x(xx)}" y="${h - b + 23}" fill="${c.text}" text-anchor="middle" font-size="13">${xx}</text>`;
+  if (stable) {
+    // Curva del modelo con las condiciones del primer registro; en 1/V es una recta por el origen.
+    const points = [];
+    for (let i = 0; i <= 160; i++) {
+      const px = min + ((max - min) * i) / 160,
+        modelX = linear ? 1 / px : celsius ? px + 273.15 : px;
+      if (!Number.isFinite(modelX) || modelX < limits[axis][0] - 1e-9) continue;
+      const py = theoryAt(rows[0], axis, modelX, yKey);
+      if (py <= ymax) points.push(`${x(px).toFixed(1)},${y(py).toFixed(1)}`);
+    }
+    html += `<polyline fill="none" stroke="${c.text}" stroke-width="1.5" stroke-dasharray="6 5" points="${points.join(" ")}"/>`;
+  }
+  if (stable && rows.length > 1)
+    html += `<polyline fill="none" stroke="${c.accent}" stroke-width="2.5" points="${[...rows]
+      .sort((a, b) => toX(a[axis]) - toX(b[axis]))
+      .map((row) => `${x(toX(row[axis]))},${y(row[yKey])}`)
       .join(" ")}"/>`;
   for (const row of rows)
-    html += `<circle cx="${x(getX(row))}" cy="${y(row[yKey])}" r="5" fill="#c6b8e8"><title>${axis}: ${getX(row).toFixed(axis === "n" ? 3 : 2)} ${xUnit}; ${yKey}: ${row[yKey].toFixed(5)} ${yKey === "V" ? "L" : "atm"}</title></circle>`;
+    html += `<circle cx="${x(toX(row[axis]))}" cy="${y(row[yKey])}" r="5" fill="${c.accent}"><title>${xLabel}: ${sig(toX(row[axis]))} ${xUnit}; ${yKey}: ${row[yKey].toFixed(5)} ${yKey === "V" ? "L" : "atm"}</title></circle>`;
   $("chart").innerHTML =
     html +
-    `<text x="${(l + w - r) / 2}" y="${h - 5}" fill="#ded5e8" text-anchor="middle" font-size="14">${axis} (${xUnit})</text><text x="18" y="${(t + h - b) / 2}" transform="rotate(-90 18 ${(t + h - b) / 2})" fill="#ded5e8" text-anchor="middle" font-size="14">${yKey} (${yKey === "V" ? "L" : "atm"})</text></svg>`;
+    `<text x="${(l + w - r) / 2}" y="${h - 5}" fill="${c.title}" text-anchor="middle" font-size="14">${xLabel} (${xUnit})</text><text x="18" y="${(t + h - b) / 2}" transform="rotate(-90 18 ${(t + h - b) / 2})" fill="${c.title}" text-anchor="middle" font-size="14">${yKey} (${yKey === "V" ? "L" : "atm"})</text></svg>`;
 }
 enhanceSelects();

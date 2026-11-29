@@ -3,7 +3,7 @@
 20 de octubre de 2026.
 
 ## Automatización
-21 grupos aprobados: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas; serie inicial y variable de la gráfica en Resultados; formato de cifras y marcas de eje. Sintaxis de los módulos revisada con Node.js.
+23 grupos aprobados: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas; serie inicial y variable de la gráfica en Resultados; formato de cifras y marcas de eje; resumen de series y curva del modelo. Sintaxis de los módulos revisada con Node.js.
 
 ## Comprobaciones en navegador
 - Portada independiente sin campos, Canvas ni tablas; entrada a Situaciones y al simulador.
@@ -38,3 +38,7 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - El botón °C/K tiene un nombre accesible que empieza con su texto visible. axe-core no reporta violaciones en simulador, resultados ni portada.
 - Tamaño mínimo de texto: 11 px en etiquetas en mayúsculas y 12–13 px en el resto. Sin desbordamiento horizontal a 375 y 1280 px.
 - Presiones en pantalla con cuatro cifras significativas y ejes con marcas redondas. Tablas y CSV sin cambios.
+- Resultados muestra el promedio de la cantidad constante, su variación y el valor del modelo, con la curva teórica discontinua. Boyle con 5 registros: PV = 0.4923 atm·L, variación 0.00 %. Ver P vs. 1/V dibuja una recta por el origen.
+- La gráfica se descarga en PNG y SVG con fondo y fuente incluidos.
+- El enlace al código apunta al repositorio; se retiró el ZIP con una versión anterior.
+- GitHub Actions corre `npm test` en cada push y publica `dist/` en GitHub Pages.

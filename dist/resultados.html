@@ -46,9 +46,17 @@
         <div class="panel chart-panel">
           <div class="panel-top">
             <h2 id="chart-title"></h2>
-            <span class="muted">Predicciones del modelo</span>
+            <div class="chart-tools">
+              <button id="linearize" class="quiet" aria-pressed="false" hidden>Ver P vs. 1/V</button
+              ><button id="download-png" class="quiet">↓ PNG</button
+              ><button id="download-svg" class="quiet">↓ SVG</button>
+            </div>
           </div>
           <div id="chart"></div>
+          <p class="chart-legend">
+            <span class="legend-point"></span>Registros <span class="legend-theory"></span>Curva del modelo
+          </p>
+          <dl id="summary" class="summary" hidden></dl>
         </div>
         <div class="panel data-panel">
           <div class="panel-top">
@@ -78,7 +86,8 @@
             <p id="interpretation"></p>
             <p>
               Los puntos proceden de PV = nRT. Su coincidencia con la teoría comprueba el cálculo, no
-              constituye una medición física independiente. La línea solo une puntos registrados.
+              constituye una medición física independiente. La línea continua une los registros; la
+              discontinua es la curva del modelo con las demás condiciones del primer registro.
             </p>
           </details>
         </div>

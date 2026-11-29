@@ -16,7 +16,7 @@ El deslizador y la entrada numérica ofrecen otra forma de ajustar el mismo obje
 - **Inicio:** portada limpia.
 - **Simulador:** volver al objeto o estado que estabas usando.
 - **Situaciones:** elegir otro contexto o explorar sin escenario.
-- **Resultados:** consultar cada serie, descargar datos o borrar una serie.
+- **Resultados:** consultar cada serie, comparar con el modelo, descargar la gráfica o los datos, o borrar una serie.
 - **Aprende:** fundamentos, límites, fuentes y prácticas para clase.
 
 ## Temperatura, gases y movimiento
@@ -31,7 +31,7 @@ La muestra base contiene entre 60 y 300 puntos; el detalle visual permite entre 
 ## Comparar y guardar
 Cada situación empieza con una referencia. Puedes actualizarla con **Comparar con este estado** y quitarla con ×. El panel compara presiones; en el globo compara volúmenes, porque la presión permanece constante.
 
-**Guardar este momento** registra el estado. **Ver mis resultados** abre su serie; si está vacía, abre la última con datos. El selector muestra cuántos registros tiene cada serie. La gráfica del globo es V frente a T; las demás muestran P frente a la variable que cambió. En exploración libre, si los registros cambian más de una variable, la gráfica lo advierte.
+**Guardar este momento** registra el estado. **Ver mis resultados** abre su serie; si está vacía, abre la última con datos. El selector muestra cuántos registros tiene cada serie. La gráfica del globo es V frente a T; las demás muestran P frente a la variable que cambió. En exploración libre, si los registros cambian más de una variable, la gráfica lo advierte. Debajo de la gráfica aparece el promedio de la cantidad constante (PV, P/T, P/n o V/T), su variación entre registros y el valor que predice el modelo. La línea discontinua es la curva del modelo. En las series que cambian el volumen, **Ver P vs. 1/V** muestra la relación como una recta. **↓ PNG** y **↓ SVG** descargan la gráfica.
 
 En pantalla, presiones y comparaciones usan cuatro cifras significativas. Tablas y CSV conservan la precisión completa.
 

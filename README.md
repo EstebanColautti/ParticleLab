@@ -2,6 +2,8 @@
 
 Simulador web de gases ideales (PV = nRT), en español. Incluye situaciones cotidianas, retos, prácticas guiadas y exportación a CSV.
 
+Sitio: https://estebancolautti.github.io/ParticleLab/
+
 ![Portada](docs/capturas/inicio.png)
 
 ## Uso
