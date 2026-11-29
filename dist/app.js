@@ -39,8 +39,16 @@ function toast(message) {
 }
 document.querySelector(`[data-nav="${page}"]`)?.setAttribute("aria-current", "page");
 updateCount();
+if (page === "home") initHome();
 if (page === "lab") initLab();
 if (page === "results") initResults();
+
+function initHome() {
+  // Animación decorativa: un recipiente lleno con condiciones fijas.
+  const field = new ParticleField($("home-particles"), () => ({ T: 300, V: 30, n: 0.03 }));
+  field.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  field.paused = field.reduced;
+}
 
 function initLab() {
   const request = new URLSearchParams(location.search).get("iniciar");
@@ -177,7 +185,29 @@ function initLab() {
         update();
       });
   }
+  // En móvil, una barra fija repite la presión y el botón de guardar cuando salen de la pantalla.
+  const offscreen = new Set();
+  const watcher = new IntersectionObserver((entries) => {
+    for (const entry of entries)
+      entry.isIntersecting ? offscreen.delete(entry.target) : offscreen.add(entry.target);
+    $("mobile-bar").hidden = !matchMedia("(max-width: 700px)").matches || offscreen.size === 0;
+  });
+  for (const el of [document.querySelector(".pressure"), $("record")]) watcher.observe(el);
+  $("mobile-record").addEventListener("click", () => $("record").click());
   function update() {
+    updateView();
+    $("mobile-pressure").textContent = $("pressure").textContent;
+    $("mobile-unit").textContent = session.controls.pressureUnit;
+    $("mobile-variable").textContent =
+      session.mode === "free"
+        ? `${session.axis} = ${displayFormat(session.axis, session.state[session.axis])} ${displayUnit(session.axis)}`
+        : $("progress").textContent;
+    $("mobile-record").disabled = $("record").disabled;
+    $("mobile-record").textContent = $("record").textContent.includes("resultados")
+      ? "Ver resultados"
+      : "Guardar";
+  }
+  function updateView() {
     const exp = experiments[session.mode],
       guided = session.mode !== "free",
       scene = getScene(),
@@ -537,10 +567,17 @@ function initLab() {
       update();
     },
   });
+  const openMissions = new URLSearchParams(location.search).has("retos");
+  if (openMissions) {
+    history.replaceState(null, "", "simulador.html");
+    if (session.mode !== "free") beginExperiment(session, "free");
+    persist();
+  }
   complete = session.mode !== "free" && nextMissing(session) < 0;
   drawVariables();
   drawControl();
   update();
+  if (openMissions) $("open-missions").click();
 }
 
 function initResults() {

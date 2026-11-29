@@ -42,3 +42,5 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - La gráfica se descarga en PNG y SVG con fondo y fuente incluidos.
 - El enlace al código apunta al repositorio; se retiró el ZIP con una versión anterior.
 - GitHub Actions corre `npm test` en cada push y publica `dist/` en GitHub Pages.
+- Portada con propósito, tres accesos (situaciones, prácticas y retos), animación decorativa que se detiene con movimiento reducido y enlace al repositorio en el pie de todas las páginas. El acceso a retos abre la lista en el simulador.
+- Simulador a 375 px: el recipiente mide 230 px de alto y una barra fija muestra presión, variable y Guardar cuando el panel de presión sale de la pantalla; se oculta cuando ambos están visibles. Sin desbordamiento horizontal.

@@ -1,7 +1,7 @@
 # ParticleLab · Guía de uso
 
 ## Empieza con algo cotidiano
-La portada tiene una única entrada. Elige una situación y usa el objeto:
+La portada explica el propósito y ofrece tres caminos: situaciones cotidianas, prácticas guiadas y retos rápidos. En una situación, usa el objeto:
 
 | Situación | Acción | Qué permanece constante |
 |---|---|---|
@@ -13,7 +13,7 @@ La portada tiene una única entrada. Elige una situación y usa el objeto:
 El deslizador y la entrada numérica ofrecen otra forma de ajustar el mismo objeto. Los otros valores se muestran, pero no se editan dentro de esa situación. Sobre esta situación explica las simplificaciones. La presión es absoluta, calculada con el gas ideal; no es una lectura manométrica ni una recomendación para objetos reales.
 
 ## Menú
-- **Inicio:** portada limpia.
+- **Inicio:** propósito del laboratorio y accesos a situaciones, prácticas y retos.
 - **Simulador:** volver al objeto o estado que estabas usando.
 - **Situaciones:** elegir otro contexto o explorar sin escenario.
 - **Resultados:** consultar cada serie, comparar con el modelo, descargar la gráfica o los datos, o borrar una serie.
@@ -23,6 +23,8 @@ El deslizador y la entrada numérica ofrecen otra forma de ajustar el mismo obje
 La temperatura se muestra inicialmente en °C. El botón °C/K cambia la unidad sin cambiar el estado físico; el cálculo siempre usa kelvin. Tablas y CSV conservan T_K.
 
 Puedes comparar aire idealizado, helio, neón y argón. A iguales T, V y n la presión ideal es la misma; la masa cambia la velocidad cuadrática media calculada. Los colores son ilustrativos.
+
+En el teléfono, cuando la presión o el botón de guardar salen de la pantalla, una barra fija abajo los repite junto con la variable que estás cambiando.
 
 **Seguir una partícula** destaca un punto y su rastro. **Pausar** detiene solo la animación. En Opciones puedes reducir el movimiento. La velocidad en m/s es una predicción 3D; el movimiento 2D tiene escala visual y no es una medición molecular.
 

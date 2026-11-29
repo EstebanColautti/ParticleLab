@@ -26,14 +26,40 @@
       <section class="home-hero" aria-labelledby="home-title">
         <img class="home-logo" src="logo.svg" width="78" height="78" alt="Logo de ParticleLab" />
         <h1 id="home-title">Lo invisible,<br /><em>en movimiento.</em></h1>
-        <a class="primary home-enter" href="situaciones.html"
-          >Entrar al simulador <span aria-hidden="true">→</span></a
-        >
+        <p class="home-description">
+          Un laboratorio virtual para entender cómo se relacionan la presión, el volumen, la temperatura y la
+          cantidad de un gas ideal. Cambia una variable, observa las partículas y guarda tus datos.
+        </p>
+        <div class="home-actions">
+          <a class="primary home-enter" href="situaciones.html"
+            >Empezar con una situación <span aria-hidden="true">→</span></a
+          ><a class="outline" href="simulador.html">Abrir el simulador</a>
+        </div>
+      </section>
+      <div class="home-demo" aria-hidden="true"><canvas id="home-particles"></canvas></div>
+      <section class="home-paths" aria-label="Formas de usar ParticleLab">
+        <a class="panel home-path" href="situaciones.html">
+          <span class="eyebrow">SITUACIONES</span>
+          <h2>Objetos de todos los días</h2>
+          <p>Una bomba, un balón, una botella al sol y un globo. Cada uno muestra una ley de los gases.</p>
+        </a>
+        <a class="panel home-path" href="experimentos.html">
+          <span class="eyebrow">PRÁCTICAS GUIADAS</span>
+          <h2>Una pregunta a la vez</h2>
+          <p>Cinco mediciones con las demás variables fijas, listas para graficar y exportar a CSV.</p>
+        </a>
+        <a class="panel home-path" href="simulador.html?retos=1">
+          <span class="eyebrow">RETOS RÁPIDOS</span>
+          <h2>Pon a prueba tu intuición</h2>
+          <p>Nueve objetivos de presión que se resuelven cambiando una sola variable.</p>
+        </a>
       </section>
     </main>
     <footer>
       <span class="footer-brand"
         ><img src="logo.svg" width="18" height="18" alt="" />ParticleLab · Laboratorio de gases ideales</span
+      ><a href="https://github.com/EstebanColautti/ParticleLab" target="_blank" rel="noopener"
+        >Código en GitHub ↗</a
       >
     </footer>
     <div id="toast" role="status" aria-live="polite"></div>
