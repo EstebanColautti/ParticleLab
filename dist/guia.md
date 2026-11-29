@@ -31,7 +31,9 @@ La muestra base contiene entre 60 y 300 puntos; el detalle visual permite entre 
 ## Comparar y guardar
 Cada situación empieza con una referencia. Puedes actualizarla con **Comparar con este estado** y quitarla con ×. El panel compara presiones; en el globo compara volúmenes, porque la presión permanece constante.
 
-**Guardar este momento** registra el estado. **Ver mis resultados** abre su serie. El selector permite revisar las otras situaciones por separado. La gráfica del globo es V frente a T; las demás muestran P frente a la variable editable.
+**Guardar este momento** registra el estado. **Ver mis resultados** abre su serie; si está vacía, abre la última con datos. El selector muestra cuántos registros tiene cada serie. La gráfica del globo es V frente a T; las demás muestran P frente a la variable que cambió. En exploración libre, si los registros cambian más de una variable, la gráfica lo advierte.
+
+En pantalla, presiones y comparaciones usan cuatro cifras significativas. Tablas y CSV conservan la precisión completa.
 
 **Exportar todo a CSV** descarga todos los registros: experimento, T_K, V_L, n_mol, P_atm, gas, v_rms_m_s y situacion, además de fracción de helio, presión exterior, temperatura ambiente, apertura de válvula, intercambio térmico y duración. Se usa coma separadora y punto decimal. **Borrar esta serie** pide confirmación y conserva las demás.
 
@@ -58,7 +60,7 @@ python -m http.server 8765 --directory dist
 Abre http://localhost:8765. Pruebas con Node.js:
 
 ```sh
-node --test tests/model.test.mjs tests/session.test.mjs tests/discovery.test.mjs tests/scenes.test.mjs tests/environment.test.mjs
+npm test
 ```
 
 No se usan bibliotecas JavaScript externas. La fuente Lora tiene respaldo serif del sistema. El logo es SVG vectorial sin letras: partículas en una cámara con pared móvil.

@@ -69,6 +69,15 @@ export function recordMeasurement(session) {
   } else session.records.push(row);
   return row;
 }
+export const seriesKey = (row) => (row.scene ? "scene:" + row.scene : row.mode);
+// Resultados abre la serie preferida solo si tiene datos; si no, la del último registro.
+export function defaultSeries(records, preferred) {
+  if (records.some((row) => seriesKey(row) === preferred)) return preferred;
+  return records.length ? seriesKey(records.at(-1)) : preferred;
+}
+export function varyingKeys(rows) {
+  return ["T", "V", "n"].filter((k) => rows.some((row) => Math.abs(row[k] - rows[0][k]) > 1e-9));
+}
 export function loadSession(storage) {
   try {
     const saved = JSON.parse(storage.getItem(storageKey));

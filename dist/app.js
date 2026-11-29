@@ -7,12 +7,16 @@ import {
   recordMeasurement,
   completedValues,
   nextMissing,
+  seriesKey,
+  defaultSeries,
+  varyingKeys,
 } from "./session.js";
 import { gases, rmsSpeed, missions, missionSolved, comparison } from "./discovery.js";
 import { scenes, startScene, setSceneValue } from "./scenes.js";
 import { normalizeControls, resetPhysicalControls, effectiveRms, pressureDisplay } from "./environment.js";
 import { initTuning } from "./tuning.js";
 import { enhanceSelects } from "./themed-select.js";
+import { sig, niceTicks, yTicks } from "./format.js";
 const $ = (id) => document.getElementById(id),
   page = document.body.dataset.page;
 const session = loadSession(sessionStorage);
@@ -130,7 +134,7 @@ function initLab() {
       [min, max] = range.map((v) => displayValue(key, v)),
       step = key === "T" ? 0.01 : key === "V" ? 0.01 : increments[key];
     $("control-fields").innerHTML =
-      `<div class="value-editor"><label class="sr-only" for="value-number">${names[key]} en ${displayUnit(key)}</label><input id="value-number" type="number" min="${min}" max="${max}" step="${step}" value="${displayFormat(key, session.state[key])}" aria-describedby="value-error">${key === "T" ? `<button class="outline unit-toggle" id="temperature-unit" aria-label="Cambiar unidad de temperatura">${displayUnit(key)} ⇄</button>` : `<span>${units[key]}</span>`}</div><input id="value-range" type="range" min="${min}" max="${max}" step="${step}" value="${displayValue(key, session.state[key])}" aria-label="${names[key]} en ${displayUnit(key)}"><div class="range-labels"><span>${min} ${displayUnit(key)}</span><span>${max} ${displayUnit(key)}</span></div><p id="value-error" role="alert"></p>`;
+      `<div class="value-editor"><label class="sr-only" for="value-number">${names[key]} en ${displayUnit(key)}</label><input id="value-number" type="number" min="${min}" max="${max}" step="${step}" value="${displayFormat(key, session.state[key])}" aria-describedby="value-error">${key === "T" ? `<button class="outline unit-toggle" id="temperature-unit" aria-label="${displayUnit(key)}: cambiar unidad de temperatura">${displayUnit(key)} ⇄</button>` : `<span>${units[key]}</span>`}</div><input id="value-range" type="range" min="${min}" max="${max}" step="${step}" value="${displayValue(key, session.state[key])}" aria-label="${names[key]} en ${displayUnit(key)}"><div class="range-labels"><span>${key === "T" ? Math.ceil(min) : min} ${displayUnit(key)}</span><span>${key === "T" ? Math.floor(max) : max} ${displayUnit(key)}</span></div><p id="value-error" role="alert"></p>`;
     if (key === "T")
       $("temperature-unit").addEventListener("click", () => {
         session.temperatureUnit = session.temperatureUnit === "K" ? "C" : "K";
@@ -221,9 +225,7 @@ function initLab() {
     $("free-controls").hidden = guided;
     $("guided-controls").hidden = !guided;
     $("reset").hidden = guided;
-    $("pressure").textContent = pressureDisplay(pressure(session.state), cfg.pressureUnit).toFixed(
-      cfg.pressureUnit === "kPa" ? 2 : 5,
-    );
+    $("pressure").textContent = sig(pressureDisplay(pressure(session.state), cfg.pressureUnit));
     document.querySelector(".pressure>div>span").textContent = cfg.pressureUnit;
     $("particle-count").textContent = Math.max(
       30,
@@ -242,9 +244,7 @@ function initLab() {
       $("reference-pressure").previousElementSibling.textContent = expansion
         ? "Volumen de referencia"
         : "Presión de referencia";
-      $("reference-pressure").textContent = expansion
-        ? `${fmt("V", ref.V)} L`
-        : `${pressure(ref).toFixed(5)} atm`;
+      $("reference-pressure").textContent = expansion ? `${fmt("V", ref.V)} L` : `${sig(pressure(ref))} atm`;
       $("comparison-ratio").textContent =
         `${(expansion ? session.state.V / ref.V : comparison(ref, session.state)).toFixed(2)}×`;
     }
@@ -349,7 +349,7 @@ function initLab() {
     updateCount();
     if (session.mode === "free") {
       update();
-      toast(`Medición guardada · ${row.P.toFixed(5)} atm`);
+      toast(`Medición guardada · ${sig(row.P)} atm`);
       return;
     }
     const next = nextMissing(session);
@@ -377,7 +377,7 @@ function initLab() {
     $("mission-prompt").textContent = mission.prompt;
     $("mission-hint").textContent = mission.hint;
     $("mission-target").textContent =
-      `${pressureDisplay(mission.target, session.controls.pressureUnit).toFixed(4)} ${session.controls.pressureUnit}`;
+      `${sig(pressureDisplay(mission.target, session.controls.pressureUnit))} ${session.controls.pressureUnit}`;
     if (invalid) $("check-mission").disabled = true;
     else $("check-mission").disabled = false;
   }
@@ -549,7 +549,15 @@ function initResults() {
     option.textContent = scene.title;
     $("result-mode").append(option);
   }
-  let mode = session.scene ? "scene:" + session.scene : session.mode;
+  const labels = new Map([...$("result-mode").options].map((o) => [o, o.textContent]));
+  function updateLabels() {
+    for (const [option, label] of labels) {
+      const count = session.records.filter((row) => seriesKey(row) === option.value).length;
+      option.textContent = count ? `${label} (${count})` : label;
+    }
+  }
+  let mode = defaultSeries(session.records, session.scene ? "scene:" + session.scene : session.mode);
+  updateLabels();
   $("result-mode").value = mode;
   const selectedScene = () => (mode.startsWith("scene:") ? scenes[mode.slice(6)] : null);
   const rowsForMode = () =>
@@ -608,6 +616,9 @@ function initResults() {
         scene.limit +
         " Si cambias el entorno o el recipiente, pueden variar otras condiciones: las cantidades PV, P/T o V/T no tienen por qué mantenerse constantes."
       : experiments[mode].interpretation;
+    if (!scene && mode === "free" && varyingKeys(rows).length > 1)
+      $("interpretation").textContent +=
+        " Estos registros cambian más de una variable, así que la gráfica no aísla una sola relación.";
     renderChart(rows, scene ? "free" : mode, scene);
   }
   $("result-mode").addEventListener("change", () => {
@@ -631,6 +642,7 @@ function initResults() {
     session.records = session.records.filter((r) => !selected.has(r));
     persist();
     updateCount();
+    updateLabels();
     render();
     toast("Serie eliminada. Las demás se conservan.");
   });
@@ -638,7 +650,9 @@ function initResults() {
 }
 function renderChart(rows, mode, scene = null) {
   const exp = experiments[mode],
-    axis = scene?.axis || (mode === "free" ? session.axis : exp.axis),
+    varying = varyingKeys(rows),
+    freeAxis = varying.length === 1 ? varying[0] : session.axis,
+    axis = scene?.axis || (mode === "free" ? freeAxis : exp.axis),
     yKey = scene?.shape === "balloon" ? "V" : "P",
     celsius = mode === "free" && axis === "T" && session.temperatureUnit !== "K";
   $("chart-title").textContent = `${yKey === "V" ? "Volumen" : "Presión"} vs. ${names[axis].toLowerCase()}`;
@@ -651,15 +665,15 @@ function renderChart(rows, mode, scene = null) {
     t = 20,
     b = 55,
     [min, max] = (scene?.range || limits[axis]).map((v) => (celsius ? v - 273.15 : v)),
-    ymax = Math.max(...rows.map((r) => r[yKey])) * 1.15;
+    yAxis = yTicks(Math.max(...rows.map((r) => r[yKey])) * 1.05),
+    ymax = yAxis.at(-1);
   const x = (v) => l + ((v - min) / (max - min)) * (w - l - r),
     y = (v) => h - b - (v / ymax) * (h - t - b);
   let html = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${yKey === "V" ? "Volumen" : "Presión"} frente a ${names[axis]}, ${rows.length} puntos"><title>Predicciones del modelo de gas ideal</title>`;
-  for (let i = 0; i <= 4; i++) {
-    const yy = (ymax * i) / 4,
-      xx = min + ((max - min) * i) / 4;
-    html += `<line x1="${l}" x2="${w - r}" y1="${y(yy)}" y2="${y(yy)}" stroke="#443b52"/><text x="${l - 12}" y="${y(yy) + 5}" fill="#b5b0bf" text-anchor="end" font-size="13">${yy.toFixed(4)}</text><text x="${x(xx)}" y="${h - b + 23}" fill="#b5b0bf" text-anchor="middle" font-size="13">${axis === "n" ? xx.toFixed(3) : Number(xx.toFixed(1))}</text>`;
-  }
+  for (const yy of yAxis)
+    html += `<line x1="${l}" x2="${w - r}" y1="${y(yy)}" y2="${y(yy)}" stroke="#443b52"/><text x="${l - 12}" y="${y(yy) + 5}" fill="#b5b0bf" text-anchor="end" font-size="13">${yy}</text>`;
+  for (const xx of niceTicks(min, max))
+    html += `<text x="${x(xx)}" y="${h - b + 23}" fill="#b5b0bf" text-anchor="middle" font-size="13">${xx}</text>`;
   const first = rows[0],
     constantKeys = yKey === "V" ? ["n"] : ["T", "V", "n"].filter((k) => k !== axis),
     stable = rows.every(

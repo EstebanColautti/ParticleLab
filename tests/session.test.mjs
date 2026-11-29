@@ -8,6 +8,8 @@ import {
   completedValues,
   loadSession,
   saveSession,
+  defaultSeries,
+  varyingKeys,
 } from "../dist/session.js";
 import { experiments } from "../dist/model.js";
 test("Cada experimento avanza por cinco condiciones y actualiza sin duplicar", () => {
@@ -41,6 +43,19 @@ test("Retomar un experimento conserva datos y elige el primer paso pendiente", (
   assert.equal(s.records.length, 2);
   beginExperiment(s, "free");
   assert.equal(s.records.length, 2);
+});
+test("Resultados abre una serie con datos y detecta la variable que cambió", () => {
+  const rows = [
+    { mode: "boyle", scene: null, T: 300, V: 5, n: 0.02 },
+    { mode: "free", scene: "balloon", T: 300, V: 2, n: 0.08 },
+  ];
+  assert.equal(defaultSeries(rows, "boyle"), "boyle");
+  assert.equal(defaultSeries(rows, "scene:pump"), "scene:balloon");
+  assert.equal(defaultSeries([], "scene:pump"), "scene:pump");
+  const free = [300, 400, 500].map((T) => ({ T, V: 10, n: 0.02 }));
+  assert.deepEqual(varyingKeys(free), ["T"]);
+  assert.deepEqual(varyingKeys([...free, { T: 300, V: 5, n: 0.02 }]), ["T", "V"]);
+  assert.deepEqual(varyingKeys(free.slice(0, 1)), []);
 });
 test("La sesión conserva condiciones y registros entre páginas y rechaza datos corruptos", () => {
   const store = new Map(),

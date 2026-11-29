@@ -1,1 +1,8 @@
-{"name":"particlelab","private":true,"type":"module","scripts":{"test":"node --test tests/model.test.mjs tests/session.test.mjs tests/discovery.test.mjs tests/scenes.test.mjs tests/environment.test.mjs"}}
+{
+  "name": "particlelab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/"
+  }
+}

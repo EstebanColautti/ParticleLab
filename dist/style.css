@@ -111,7 +111,7 @@ nav a[aria-current="page"] {
   background: #342c42;
 }
 .count {
-  font-size: 10px;
+  font-size: 12px;
   border-radius: 8px;
   padding: 2px 5px;
   background: #4a3b5d;
@@ -132,7 +132,7 @@ main {
   margin-bottom: 30px;
 }
 .eyebrow {
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 1.7px;
   color: var(--mint);
   font-weight: 600;
@@ -151,7 +151,7 @@ h1 {
 }
 .text-link {
   color: var(--mint);
-  font-size: 12px;
+  font-size: 13px;
   flex-shrink: 0;
   padding-bottom: 5px;
 }
@@ -182,7 +182,7 @@ h1 {
   font-size: 17px;
 }
 .live {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mint);
 }
 .live:before,
@@ -215,7 +215,7 @@ canvas {
   position: absolute;
   left: 22px;
   bottom: 9px;
-  font-size: 8px;
+  font-size: 11px;
   letter-spacing: 1.8px;
   color: #aa95bf;
 }
@@ -225,7 +225,7 @@ canvas {
   align-items: center;
   gap: 10px;
   margin-top: 13px;
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
 }
 .sim-tools > div {
@@ -238,7 +238,7 @@ canvas {
   background: transparent;
   color: var(--muted);
   padding: 9px 5px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .quiet:hover {
   color: var(--ink);
@@ -249,7 +249,7 @@ canvas {
 .settings summary {
   list-style: none;
   cursor: pointer;
-  font-size: 12px;
+  font-size: 13px;
 }
 .settings label {
   position: absolute;
@@ -271,7 +271,7 @@ input[type="checkbox"] {
   accent-color: var(--mint);
 }
 .model-note {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin: 12px 0 0;
   border-top: 1px solid var(--line);
@@ -289,7 +289,7 @@ input[type="checkbox"] {
 }
 .pressure .eyebrow {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
 }
 .pressure > div {
   display: flex;
@@ -310,7 +310,7 @@ input[type="checkbox"] {
   font-size: 14px;
 }
 .control-caption {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   margin: 0 0 11px;
 }
@@ -329,9 +329,9 @@ input[type="checkbox"] {
   text-align: left;
 }
 .variable-tab span {
-  font-size: 9px;
+  font-size: 12px;
   display: block;
-  white-space: nowrap;
+  line-height: 1.25;
 }
 .variable-tab strong {
   display: block;
@@ -341,7 +341,7 @@ input[type="checkbox"] {
   color: var(--ink);
 }
 .variable-tab small {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--muted);
 }
@@ -388,16 +388,16 @@ input[type="range"] {
 .range-labels {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 #value-error {
-  font-size: 11px;
+  font-size: 13px;
   color: #e5bfd0;
   margin: 8px 0 0;
 }
 .explanation {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin: 18px 0 22px;
   min-height: 40px;
@@ -421,18 +421,18 @@ input[type="range"] {
   font-weight: 700;
 }
 .secondary-link {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mint);
 }
 .notice {
-  font-size: 10px;
+  font-size: 12px;
   text-align: center;
   color: var(--muted);
   min-height: 16px;
   margin: 13px 0 2px;
 }
 .reset {
-  font-size: 10px;
+  font-size: 12px;
   align-self: center;
 }
 .bottom-hint {
@@ -441,7 +441,7 @@ input[type="range"] {
   gap: 18px;
   padding: 22px 0 0;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .bottom-hint a {
@@ -451,7 +451,7 @@ input[type="range"] {
 .step-heading {
   display: flex;
   justify-content: space-between;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 #step-label {
@@ -486,10 +486,10 @@ input[type="range"] {
 }
 .muted {
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 #fixed-values {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.9;
   margin-top: 14px;
 }
@@ -505,7 +505,7 @@ input[type="range"] {
   align-items: start;
 }
 .card-number {
-  font-size: 11px;
+  font-size: 13px;
   letter-spacing: 1px;
   color: var(--muted);
 }
@@ -539,13 +539,13 @@ input[type="range"] {
   flex: 1;
 }
 .experiment-meta {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
   margin-bottom: 17px;
 }
 .experiment-card .primary {
   width: 100%;
-  font-size: 12px;
+  font-size: 13px;
 }
 .outline {
   display: inline-block;
@@ -554,14 +554,14 @@ input[type="range"] {
   background: transparent;
   color: var(--mint);
   padding: 10px 14px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .results-toolbar {
   display: flex;
   gap: 15px;
   align-items: center;
   margin-bottom: 20px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .results-toolbar label {
   color: var(--muted);
@@ -620,7 +620,7 @@ table {
   width: 100%;
   border-collapse: collapse;
   text-align: right;
-  font-size: 12px;
+  font-size: 13px;
   white-space: nowrap;
 }
 th,
@@ -653,7 +653,7 @@ details p {
   margin-top: 20px;
   border-top: 1px solid var(--line);
   padding-top: 18px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .equation-card {
   display: grid;
@@ -700,7 +700,7 @@ dt {
   width: 17px;
 }
 dd {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin: 0;
 }
@@ -756,7 +756,7 @@ dialog form {
   border: 0;
   color: #392638;
   padding: 10px 14px;
-  font-size: 12px;
+  font-size: 13px;
 }
 footer {
   max-width: 1152px;
@@ -767,7 +767,7 @@ footer {
   justify-content: space-between;
   gap: 15px;
   color: #a99ab6;
-  font-size: 10px;
+  font-size: 12px;
 }
 #toast {
   position: fixed;
@@ -779,7 +779,7 @@ footer {
   padding: 13px 22px;
   border-radius: 9px;
   box-shadow: 0 6px 30px #0005;
-  font-size: 12px;
+  font-size: 13px;
   opacity: 0;
   pointer-events: none;
   transition: 0.2s;
@@ -808,7 +808,7 @@ footer {
   }
   nav a {
     padding: 9px 10px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .page-heading {
     align-items: start;
@@ -843,7 +843,7 @@ footer {
     margin: 0 5%;
   }
   .variable-tab span {
-    font-size: 8px;
+    font-size: 11px;
   }
   .variable-tab {
     padding: 9px 5px;
@@ -865,7 +865,7 @@ footer {
   }
   nav a {
     padding: 9px 10px;
-    font-size: 11px;
+    font-size: 13px;
   }
   .brand {
     font-size: 23px;
@@ -927,7 +927,7 @@ footer {
     padding: 12px 10px;
   }
   .variable-tab span {
-    font-size: 10px;
+    font-size: 12px;
   }
   .results-toolbar {
     flex-wrap: wrap;
@@ -941,7 +941,7 @@ footer {
     padding: 18px;
   }
   .panel-top .muted {
-    font-size: 10px;
+    font-size: 12px;
   }
   th,
   td {
@@ -1045,7 +1045,7 @@ footer {
 }
 .home-hero > .eyebrow {
   color: var(--muted);
-  font-size: 9px;
+  font-size: 12px;
   letter-spacing: 2.5px;
   margin-bottom: 20px;
 }
@@ -1077,7 +1077,7 @@ footer {
 @media (max-width: 700px) {
   nav a {
     padding: 9px 6px;
-    font-size: 10px;
+    font-size: 12px;
   }
   .home-main {
     min-height: calc(100svh - 215px);
@@ -1092,7 +1092,7 @@ footer {
     letter-spacing: -2px;
   }
   .home-description {
-    font-size: 12px;
+    font-size: 13px;
     margin: 20px 0 26px;
   }
   .home-symbol {
@@ -1105,10 +1105,10 @@ footer {
     top: 24px;
   }
   .home-hero > .eyebrow {
-    font-size: 8px;
+    font-size: 11px;
   }
   .home-enter {
-    font-size: 12px;
+    font-size: 13px;
     padding: 13px 20px;
   }
 }
@@ -1134,13 +1134,13 @@ h2 {
   letter-spacing: 0;
 }
 .control-caption {
-  font-size: 12px;
+  font-size: 13px;
 }
 .variable-tab span {
-  font-size: 10px;
+  font-size: 12px;
 }
 .model-note {
-  font-size: 11px;
+  font-size: 13px;
 }
 #chart svg text {
   font-family: "Lora", Georgia, serif;
@@ -1154,7 +1154,7 @@ h2 {
     letter-spacing: -1.5px;
   }
   .variable-tab span {
-    font-size: 10px;
+    font-size: 12px;
   }
 }
 
@@ -1172,12 +1172,12 @@ h2 {
   margin: -6px 0 20px;
 }
 .lab-actions .outline {
-  font-size: 12px;
+  font-size: 13px;
 }
 #mission-score {
   display: inline-block;
   margin-left: 8px;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .gas-picker {
@@ -1186,11 +1186,11 @@ h2 {
   gap: 10px;
 }
 .gas-picker > span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
 }
 .gas-picker select {
-  font-size: 12px;
+  font-size: 13px;
   background: #29242f;
   padding: 8px 26px 8px 10px;
   border-color: #50455e;
@@ -1205,13 +1205,13 @@ h2 {
   padding-bottom: 8px;
 }
 .observation-bar .quiet {
-  font-size: 11px;
+  font-size: 13px;
 }
 .observation-bar .quiet[aria-pressed="true"] {
   color: var(--mint);
 }
 #rms-readout {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
@@ -1230,7 +1230,7 @@ h2 {
 }
 .comparison-panel span {
   display: block;
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .comparison-panel strong {
@@ -1255,7 +1255,7 @@ h2 {
   margin-bottom: 22px;
 }
 .mission-panel .eyebrow {
-  font-size: 9px;
+  font-size: 12px;
 }
 .mission-panel h2 {
   font-size: 24px;
@@ -1267,11 +1267,11 @@ h2 {
   margin: 10px 0;
 }
 .mission-panel summary {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--mint);
 }
 .mission-panel details p {
-  font-size: 12px;
+  font-size: 13px;
 }
 .mission-target {
   display: flex;
@@ -1282,7 +1282,7 @@ h2 {
   text-align: center;
 }
 .mission-target > span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .mission-target > strong {
@@ -1292,7 +1292,7 @@ h2 {
   margin-bottom: 5px;
 }
 .mission-target > .quiet {
-  font-size: 10px;
+  font-size: 12px;
   padding: 2px;
 }
 #mission-feedback {
@@ -1344,7 +1344,7 @@ h2 {
 }
 .mission-option span {
   display: block;
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.7;
   margin-top: 6px;
@@ -1362,7 +1362,7 @@ td:nth-child(5) {
     gap: 9px;
   }
   .lab-actions .quiet {
-    font-size: 11px;
+    font-size: 13px;
   }
   .mission-panel {
     grid-template-columns: 1fr;
@@ -1391,7 +1391,7 @@ td:nth-child(5) {
     gap: 8px;
   }
   .live {
-    font-size: 10px;
+    font-size: 12px;
   }
   .home-enter {
     margin-top: 27px;
@@ -1458,12 +1458,12 @@ td:nth-child(5) {
   line-height: 1.3;
 }
 .scene-card p {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--muted);
   margin: 12px 0 17px;
 }
 .scene-card > span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--mint);
 }
 .scene-actions {
@@ -1473,7 +1473,7 @@ td:nth-child(5) {
 }
 .scene-actions > button {
   flex: 1;
-  font-size: 12px;
+  font-size: 13px;
   padding: 11px 7px;
 }
 .piston-handle {
@@ -1500,15 +1500,15 @@ td:nth-child(5) {
   margin-top: 12px;
   padding-top: 11px;
   border-top: 1px solid var(--line);
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .scene-info p {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .unit-toggle {
-  font-size: 12px;
+  font-size: 13px;
   padding: 9px;
 }
 .variable-tab:disabled {
@@ -1536,7 +1536,7 @@ td:nth-child(5) {
     font-size: 21px;
   }
   .scene-card p {
-    font-size: 11px;
+    font-size: 13px;
     margin: 10px 0 15px;
   }
   .home-logo {
@@ -1545,7 +1545,7 @@ td:nth-child(5) {
     margin-bottom: 27px;
   }
   .scene-actions > button {
-    font-size: 11px;
+    font-size: 13px;
   }
   .piston-handle {
     width: 30px;
@@ -1558,7 +1558,7 @@ td:nth-child(5) {
     padding: 11px 7px;
   }
   .variable-tab span {
-    font-size: 9px;
+    font-size: 12px;
   }
 }
 
@@ -1590,7 +1590,7 @@ td:nth-child(5) {
   color: var(--ink);
   padding: 10px 13px;
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   text-align: left;
   box-shadow: 0 2px 8px #0002;
 }
@@ -1636,7 +1636,7 @@ td:nth-child(5) {
   border-radius: 7px;
   color: var(--ink);
   font-family: inherit;
-  font-size: 12px;
+  font-size: 13px;
   text-align: left;
 }
 .select-option[aria-selected="true"] {
@@ -1659,7 +1659,7 @@ td:nth-child(5) {
   max-width: 180px;
 }
 .gas-picker .select-trigger {
-  font-size: 11px;
+  font-size: 13px;
   min-height: 37px;
   padding: 7px 10px;
 }
@@ -1751,7 +1751,7 @@ dialog.tuning-drawer[open] {
   flex-shrink: 0;
 }
 .tuning-preview span {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
   display: block;
 }
@@ -1780,7 +1780,7 @@ dialog.tuning-drawer[open] {
   border: 0;
   border-radius: 6px;
   color: var(--muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 .tuning-tabs button[aria-selected="true"] {
   background: #493755;
@@ -1818,7 +1818,7 @@ dialog.tuning-drawer[open] {
   line-height: 1;
 }
 .weather-card strong {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 500;
   line-height: 1.5;
 }
@@ -1843,7 +1843,7 @@ dialog.tuning-drawer[open] {
   gap: 15px;
 }
 .tune-control-heading > label {
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.6;
   color: #ddd2e7;
   max-width: 230px;
@@ -1873,7 +1873,7 @@ dialog.tuning-drawer[open] {
   appearance: none;
 }
 .tune-value span {
-  font-size: 10px;
+  font-size: 12px;
   color: var(--muted);
 }
 .tune-control input[type="range"] {
@@ -1912,16 +1912,16 @@ dialog.tuning-drawer[open] {
   cursor: not-allowed;
 }
 .tune-help summary {
-  font-size: 9px;
+  font-size: 12px;
   color: #a99ab6;
   margin-top: 5px;
 }
 .tune-help p {
-  font-size: 11px;
+  font-size: 13px;
   line-height: 1.7;
 }
 .tune-error {
-  font-size: 10px;
+  font-size: 12px;
   color: #e5bfd0;
   margin: 5px 0 0;
 }
@@ -1929,7 +1929,7 @@ dialog.tuning-drawer[open] {
   display: none;
 }
 .tuning-note {
-  font-size: 11px;
+  font-size: 13px;
   color: var(--muted);
   line-height: 1.8;
   margin: 0 0 12px;
@@ -1964,12 +1964,12 @@ dialog.tuning-drawer[open] {
 .inside-metrics dt {
   width: auto;
   font-family: inherit;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 400;
   color: var(--muted);
 }
 .inside-metrics dd {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
   text-align: right;
@@ -1983,7 +1983,7 @@ dialog.tuning-drawer[open] {
   justify-content: space-between;
   gap: 15px;
   padding: 13px 0;
-  font-size: 12px;
+  font-size: 13px;
   border-bottom: 1px solid #413448;
 }
 .tune-switches input {
@@ -2023,13 +2023,13 @@ dialog.tuning-drawer[open] {
   margin-top: 15px;
 }
 .pressure-unit-row > label {
-  font-size: 12px;
+  font-size: 13px;
 }
 .pressure-unit-row .themed-select {
   width: 100%;
 }
 .pressure-unit-row > small {
-  font-size: 9px;
+  font-size: 12px;
   color: var(--muted);
 }
 footer.tuning-footer {
@@ -2046,7 +2046,7 @@ footer.tuning-footer {
 .tuning-footer .primary {
   width: 100%;
   padding: 12px;
-  font-size: 12px;
+  font-size: 13px;
 }
 .tuning-footer > div {
   display: flex;
@@ -2055,7 +2055,7 @@ footer.tuning-footer {
   gap: 10px;
 }
 .tuning-footer .quiet {
-  font-size: 10px;
+  font-size: 12px;
   color: #c6b8e8;
   padding: 6px 0;
 }
@@ -2078,7 +2078,7 @@ footer.tuning-footer {
     gap: 8px;
   }
   .tuning-preview strong {
-    font-size: 12px;
+    font-size: 13px;
   }
   .tuning-tabs {
     margin: 0 18px;
@@ -2087,7 +2087,7 @@ footer.tuning-footer {
     padding: 17px 18px 22px;
   }
   .tune-control-heading > label {
-    font-size: 11px;
+    font-size: 13px;
     max-width: 190px;
   }
   .tune-value {
@@ -2095,10 +2095,10 @@ footer.tuning-footer {
   }
   .tune-value input {
     width: 50px;
-    font-size: 12px;
+    font-size: 13px;
   }
   .weather-card strong {
-    font-size: 9px;
+    font-size: 12px;
   }
   .weather-card {
     min-height: 89px;
@@ -2115,10 +2115,10 @@ footer.tuning-footer {
     max-width: calc(100vw - 24px);
   }
   .select-option {
-    font-size: 11px;
+    font-size: 13px;
   }
   .customize-button {
-    font-size: 11px;
+    font-size: 13px;
     padding: 10px 12px;
   }
   .lab-actions {

@@ -3,7 +3,7 @@
 20 de octubre de 2026.
 
 ## Automatización
-19 grupos aprobados: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas. Sintaxis de los módulos revisada con Node.js.
+21 grupos aprobados: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas; serie inicial y variable de la gráfica en Resultados; formato de cifras y marcas de eje. Sintaxis de los módulos revisada con Node.js.
 
 ## Comprobaciones en navegador
 - Portada independiente sin campos, Canvas ni tablas; entrada a Situaciones y al simulador.
@@ -30,3 +30,11 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - Entrada vacía en presión exterior mostró error y bloqueó simular sin cambiar el estado.
 - Tarjeta Tarde al sol aplicada, reto al azar iniciado; variables físicas bloqueadas en el reto y opciones visuales disponibles.
 - Salir desde Vista no avanzó el tiempo físico; preferencias visuales persistieron tras recarga.
+
+## Revisión del 29 de noviembre de 2026
+- Código formateado con Prettier, sin cambios de comportamiento.
+- Resultados abre una serie con datos y muestra el conteo por serie. Comprobado con 5 registros de Boyle y la última situación en globo.
+- Exploración libre grafica contra la variable que cambió. Comprobado con 3 registros variando T y V seleccionado.
+- El botón °C/K tiene un nombre accesible que empieza con su texto visible. axe-core no reporta violaciones en simulador, resultados ni portada.
+- Tamaño mínimo de texto: 11 px en etiquetas en mayúsculas y 12–13 px en el resto. Sin desbordamiento horizontal a 375 y 1280 px.
+- Presiones en pantalla con cuatro cifras significativas y ejes con marcas redondas. Tablas y CSV sin cambios.
