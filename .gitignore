@@ -1,8 +1,7 @@
 node_modules/
-.DS_Store
-Thumbs.db
-# Configuración local de herramientas
 .claude/
 .openai/
 .vscode/
+.DS_Store
+Thumbs.db
 *.log
