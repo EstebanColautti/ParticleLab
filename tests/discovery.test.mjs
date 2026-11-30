@@ -9,9 +9,9 @@ test("Las velocidades dependen de temperatura y masa, sin cambiar la presión id
   near(rmsSpeed(600) / rmsSpeed(300), Math.sqrt(2));
   near(rmsSpeed(300, "He") / rmsSpeed(300, "Ar"), Math.sqrt(gases.Ar.mass / gases.He.mass));
   assert.ok(Math.abs(rmsSpeed(300, "Ne") - 609) < 1);
-  // H₂O es más ligera que el aire: a 300 K, unos 645 m/s.
-  assert.ok(Math.abs(rmsSpeed(300, "H2O") - 645) < 1);
-  assert.ok(rmsSpeed(300, "H2O") > rmsSpeed(300, "Air"));
+  // O₂ es algo más pesado que el aire: a 300 K, unos 484 m/s.
+  assert.ok(Math.abs(rmsSpeed(300, "O2") - 484) < 1);
+  assert.ok(rmsSpeed(300, "O2") < rmsSpeed(300, "Air"));
   assert.throws(() => rmsSpeed(300, "invalid"));
   for (const gas of Object.keys(gases)) near(pressure({ ...defaults, gas }), pressure(defaults));
 });
