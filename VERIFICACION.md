@@ -65,3 +65,4 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - Workflows actualizados a versiones de las acciones que usan Node 24.
 - Tema claro en beige: los neutros pasan de lavanda a beige en OKLCH conservando su luminosidad; las selecciones mantienen un lavanda suave y el acento violeta, complementario del beige. Helio en terracota y argón en verde azulado. axe-core no reporta violaciones en las seis páginas en ambos temas.
 - El logo tiene una versión para el tema claro (`logo-claro.svg`) que se aplica en cabecera, portada, pie y Personalizar; la barra del navegador móvil usa el color de fondo de cada tema.
+- Vapor de agua (H₂O, 18.015 g/mol) como quinto gas: a 300 K da unos 645 m/s y la misma presión ideal que los demás. En el simulador, a 20 °C mostró 637 m/s y 1.001 atm. Aprende y la guía explican que el agua real se condensaría cerca de 1 atm a temperatura ambiente.
