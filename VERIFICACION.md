@@ -3,7 +3,7 @@
 20 de octubre de 2026.
 
 ## Automatización
-25 grupos aprobados: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas; serie inicial y variable de la gráfica en Resultados; formato de cifras y marcas de eje; resumen de series y curva del modelo; práctica de Charles; importación de CSV sin duplicados. Sintaxis de los módulos revisada con Node.js.
+26 grupos aprobados: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas; serie inicial y variable de la gráfica en Resultados; formato de cifras y marcas de eje; resumen de series y curva del modelo; práctica de Charles; importación de CSV sin duplicados; autoevaluación de Aprende. Sintaxis de los módulos revisada con Node.js.
 
 ## Comprobaciones en navegador
 - Portada independiente sin campos, Canvas ni tablas; entrada a Situaciones y al simulador.
@@ -49,3 +49,12 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - Los datos se guardan en localStorage con la clave `particlelab-session-v3` (si no está disponible, en sessionStorage). Importar un CSV exportado agregó la fila nueva y no duplicó las existentes.
 - Prácticas aparece en el menú de todas las páginas; a 375 px el menú pasa a dos líneas sin desbordarse.
 - La fuente Lora se sirve desde `dist/fonts/` (latín y latín extendido, normal y cursiva); el sitio no hace peticiones a Google Fonts.
+
+## Bloque 7: dibujos, tema claro, impresión y Aprende
+- Bomba con cilindro graduado, manguera y manija en T; balón con costuras y válvula; botella con cuello, rosca y tapa; globo con nudo y cordel.
+- Tema claro con la luminosidad invertida de la paleta; se conserva al recargar y al cambiar de página, y el recipiente se redibuja con los colores nuevos.
+- Imprimir en Resultados usa tema claro y oculta menú, botones y avisos; al cerrar la vista de impresión vuelve el tema anterior.
+- Personalizar a 1100 px o más se abre al lado del recipiente sin fondo oscurecido.
+- Aprende muestra cuatro minigráficas SVG con título y descripción accesibles: cuatro columnas en escritorio y dos a 375 px, sin desbordamiento horizontal.
+- Autoevaluación: con una respuesta correcta, una incorrecta y cuatro sin responder, el puntaje fue 1 de 6 y cada pregunta mostró su explicación. Reiniciar ocultó las explicaciones.
+- axe-core no reporta violaciones en Aprende en tema oscuro ni claro, con la autoevaluación calificada.

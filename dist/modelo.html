@@ -8,6 +8,12 @@
     <title>Aprende · ParticleLab</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
     <link rel="stylesheet" href="style.css" />
+    <script>
+      try {
+        if (localStorage.getItem("particlelab-theme") === "light")
+          document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
   </head>
   <body data-page="learn">
     <header class="topbar">
@@ -59,6 +65,63 @@
             <dd>0.082057 L·atm·mol⁻¹·K⁻¹</dd>
           </div>
         </dl>
+      </section>
+      <section class="laws" aria-labelledby="laws-title">
+        <h2 id="laws-title">Las cuatro relaciones</h2>
+        <figure class="panel law">
+          <svg viewBox="0 0 220 150" role="img" aria-labelledby="law-boyle-t law-boyle-d">
+            <title id="law-boyle-t">Boyle · T y n constantes</title>
+            <desc id="law-boyle-d">Hipérbola: P disminuye cuando V aumenta y PV se mantiene constante.</desc>
+            <path class="law-axis" d="M34 10 L34 122 L210 122" />
+            <path
+              class="law-curve"
+              d="M54.6 23 L58.3 38 L62 49.1 L65.7 57.6 L69.4 64.3 L73.1 69.8 L76.8 74.3 L80.5 78.1 L84.2 81.3 L87.9 84.1 L91.6 86.5 L95.3 88.7 L99 90.6 L102.7 92.3 L106.4 93.8 L110.1 95.2 L113.8 96.4 L117.5 97.5 L121.2 98.6 L124.9 99.5 L128.6 100.4 L132.3 101.2 L136 102 L139.7 102.7 L143.4 103.3 L147.1 103.9 L150.8 104.5 L154.5 105 L158.2 105.5 L161.9 106 L165.6 106.5 L169.3 106.9 L173 107.3 L176.7 107.7 L180.4 108 L184.1 108.4 L187.8 108.7 L191.5 109 L195.2 109.3 L198.9 109.6 L202.6 109.9"
+            />
+            <text class="law-label" x="26" y="18" text-anchor="end">P</text>
+            <text class="law-label" x="210" y="138" text-anchor="end">V</text>
+            <text class="law-label" x="26" y="138" text-anchor="middle">0</text>
+          </svg>
+          <figcaption><strong>Boyle · T y n constantes</strong>PV = constante</figcaption>
+        </figure>
+        <figure class="panel law">
+          <svg viewBox="0 0 220 150" role="img" aria-labelledby="law-gay-lussac-t law-gay-lussac-d">
+            <title id="law-gay-lussac-t">Gay-Lussac · V y n constantes</title>
+            <desc id="law-gay-lussac-d">Recta que pasa por el origen: P es proporcional a T en kelvin.</desc>
+            <path class="law-axis" d="M34 10 L34 122 L210 122" />
+            <path class="law-curve" d="M34 122 L197.4 27" />
+            <text class="law-label" x="26" y="18" text-anchor="end">P</text>
+            <text class="law-label" x="210" y="138" text-anchor="end">T (K)</text>
+            <text class="law-label" x="26" y="138" text-anchor="middle">0</text>
+          </svg>
+          <figcaption><strong>Gay-Lussac · V y n constantes</strong>P/T = constante</figcaption>
+        </figure>
+        <figure class="panel law">
+          <svg viewBox="0 0 220 150" role="img" aria-labelledby="law-avogadro-t law-avogadro-d">
+            <title id="law-avogadro-t">Cantidad · T y V constantes</title>
+            <desc id="law-avogadro-d">Recta que pasa por el origen: P es proporcional a n.</desc>
+            <path class="law-axis" d="M34 10 L34 122 L210 122" />
+            <path class="law-curve" d="M34 122 L197.4 27" />
+            <text class="law-label" x="26" y="18" text-anchor="end">P</text>
+            <text class="law-label" x="210" y="138" text-anchor="end">n</text>
+            <text class="law-label" x="26" y="138" text-anchor="middle">0</text>
+          </svg>
+          <figcaption><strong>Cantidad · T y V constantes</strong>P/n = constante</figcaption>
+        </figure>
+        <figure class="panel law">
+          <svg viewBox="0 0 220 150" role="img" aria-labelledby="law-charles-t law-charles-d">
+            <title id="law-charles-t">Charles · P y n constantes</title>
+            <desc id="law-charles-d">
+              Recta: V es proporcional a T. Si se prolonga hacia temperaturas bajas, llega a V = 0 en 0 K.
+            </desc>
+            <path class="law-axis" d="M34 10 L34 122 L210 122" />
+            <path class="law-extra" d="M34 122 L102.8 82" />
+            <path class="law-curve" d="M102.8 82 L197.4 27" />
+            <text class="law-label" x="26" y="18" text-anchor="end">V</text>
+            <text class="law-label" x="210" y="138" text-anchor="end">T (K)</text>
+            <text class="law-label" x="26" y="138" text-anchor="middle">0</text>
+          </svg>
+          <figcaption><strong>Charles · P y n constantes</strong>V/T = constante</figcaption>
+        </figure>
       </section>
       <section class="reading">
         <details>
@@ -219,6 +282,11 @@
             >
           </div>
         </details>
+      </section>
+      <section class="panel quiz" aria-labelledby="quiz-title">
+        <h2 id="quiz-title">Ponte a prueba</h2>
+        <p>Seis preguntas rápidas. Elige una respuesta en cada una y pulsa Comprobar.</p>
+        <form id="quiz" novalidate></form>
       </section>
     </main>
     <footer>

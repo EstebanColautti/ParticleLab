@@ -28,6 +28,7 @@ import { initTuning } from "./tuning.js";
 import { enhanceSelects } from "./themed-select.js";
 import { sig, niceTicks, yTicks } from "./format.js";
 import { invariantFor, isStable, summarize, theoryAt } from "./analysis.js";
+import { questions, grade } from "./quiz.js";
 const $ = (id) => document.getElementById(id),
   page = document.body.dataset.page;
 // localStorage conserva los datos al cerrar la pestaña; si no está disponible, se usa sessionStorage.
@@ -58,10 +59,86 @@ function toast(message) {
   toast.timer = setTimeout(() => $("toast").classList.remove("visible"), 2600);
 }
 document.querySelector(`[data-nav="${page}"]`)?.setAttribute("aria-current", "page");
+// Tema claro para proyector; se guarda por navegador y avisa a quien dibuja con los colores del tema.
+function setTheme(theme, save = true) {
+  if (theme === "light") document.documentElement.dataset.theme = "light";
+  else delete document.documentElement.dataset.theme;
+  if (save)
+    try {
+      localStorage.setItem("particlelab-theme", theme);
+    } catch {}
+  const button = $("theme-toggle"),
+    light = theme === "light";
+  button.setAttribute("aria-pressed", String(light));
+  button.textContent = light ? "◑ Tema oscuro" : "◐ Tema claro";
+  document.dispatchEvent(new Event("themechange"));
+}
+const themeButton = document.createElement("button");
+themeButton.id = "theme-toggle";
+themeButton.className = "quiet theme-toggle";
+document.querySelector(".topbar").append(themeButton);
+themeButton.addEventListener("click", () =>
+  setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light"),
+);
+setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark", false);
 updateCount();
 if (page === "home") initHome();
 if (page === "lab") initLab();
 if (page === "results") initResults();
+if (page === "learn") initLearn();
+
+function initLearn() {
+  const form = $("quiz");
+  const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+  for (const q of questions) {
+    const fieldset = el("fieldset");
+    fieldset.append(el("legend", { textContent: q.prompt }));
+    q.options.forEach((option, i) => {
+      const label = el("label"),
+        input = el("input", { type: "radio", name: q.id, value: String(i) });
+      label.append(input, option);
+      fieldset.append(label);
+    });
+    const why = el("p", { className: "quiz-why", id: `why-${q.id}`, hidden: true });
+    fieldset.setAttribute("aria-describedby", why.id);
+    fieldset.append(why);
+    form.append(fieldset);
+  }
+  const actions = el("div", { className: "quiz-actions" }),
+    check = el("button", { type: "submit", className: "primary", textContent: "Comprobar" }),
+    reset = el("button", { type: "reset", className: "outline", textContent: "Reiniciar" }),
+    score = el("p", { id: "quiz-score" });
+  score.setAttribute("role", "status");
+  actions.append(check, reset, score);
+  form.append(actions);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const answers = {};
+    for (const q of questions) {
+      const chosen = form.elements[q.id].value;
+      if (chosen !== "") answers[q.id] = Number(chosen);
+    }
+    const result = grade(answers);
+    for (const r of result.results) {
+      const q = questions.find((item) => item.id === r.id),
+        why = $(`why-${r.id}`),
+        answered = r.id in answers;
+      why.hidden = false;
+      why.dataset.correct = String(r.correct);
+      why.replaceChildren(
+        el("strong", {
+          textContent: r.correct ? "Correcto. " : answered ? "Incorrecto. " : "Sin responder. ",
+        }),
+        r.correct ? q.why : `Respuesta: ${q.options[q.answer]}. ${q.why}`,
+      );
+    }
+    score.textContent = `${result.correct} de ${result.total} correctas.`;
+  });
+  form.addEventListener("reset", () => {
+    for (const q of questions) $(`why-${q.id}`).hidden = true;
+    score.textContent = "";
+  });
+}
 
 function initHome() {
   // Animación decorativa: un recipiente lleno con condiciones fijas.
@@ -779,6 +856,17 @@ function initResults() {
     render();
     toast("Serie eliminada. Las demás se conservan.");
   });
+  document.addEventListener("themechange", () => rowsForMode().length && render());
+  // Al imprimir se usa el tema claro para que la gráfica salga legible en papel.
+  let printTheme = null;
+  addEventListener("beforeprint", () => {
+    printTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    if (printTheme === "dark") setTheme("light", false);
+  });
+  addEventListener("afterprint", () => {
+    if (printTheme === "dark") setTheme("dark", false);
+  });
+  $("print").addEventListener("click", () => print());
   let width = $("chart").clientWidth;
   addEventListener("resize", () => {
     if (Math.abs($("chart").clientWidth - width) < 40) return;

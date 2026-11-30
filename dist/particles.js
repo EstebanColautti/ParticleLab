@@ -14,9 +14,28 @@ export class ParticleField {
     this.trace = false;
     this.trail = [];
     this.lastVolume = null;
+    this.readPalette();
+    new MutationObserver(() => this.readPalette()).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
     requestAnimationFrame((t) => this.frame(t));
+  }
+  readPalette() {
+    const css = getComputedStyle(document.documentElement),
+      get = (name, fallback) => css.getPropertyValue(name).trim() || fallback;
+    this.palette = {
+      grid: get("--canvas-grid", "#302a3d"),
+      fill: get("--canvas-fill", "#211d2c"),
+      wall: get("--canvas-wall", "#a492bf"),
+      detail: get("--canvas-detail", "#5d4f72"),
+      piston: get("--mint", "#c6b8e8"),
+      gas: Object.fromEntries(
+        Object.keys(gases).map((id) => [id, get(`--gas-${id.toLowerCase()}`, gases[id].color)]),
+      ),
+    };
   }
   resize() {
     const rect = this.canvas.getBoundingClientRect(),
@@ -73,7 +92,8 @@ export class ParticleField {
       top = (h - ch) / 2 - 8;
     }
     ctx.clearRect(0, 0, w, h);
-    ctx.strokeStyle = "#302a3d";
+    const c = this.palette;
+    ctx.strokeStyle = c.grid;
     ctx.lineWidth = 1;
     if (shape === "chamber") {
       for (let x = 22; x < w; x += 28) {
@@ -89,61 +109,135 @@ export class ParticleField {
         ctx.stroke();
       }
     }
-    ctx.fillStyle = "#211d2c";
-    ctx.strokeStyle = "#a492bf";
+    ctx.fillStyle = c.fill;
+    ctx.strokeStyle = c.wall;
     ctx.lineWidth = 2;
+    const cx = left + cw / 2,
+      cy = top + ch / 2;
     if (ellipse) {
       ctx.beginPath();
-      ctx.ellipse(left + cw / 2, top + ch / 2, cw / 2, ch / 2, 0, 0, Math.PI * 2);
+      ctx.ellipse(cx, cy, cw / 2, ch / 2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       if (shape === "balloon") {
+        // Nudo y cordel.
         ctx.beginPath();
-        ctx.moveTo(w / 2 - 5, top + ch + 6);
-        ctx.lineTo(w / 2, top + ch);
-        ctx.lineTo(w / 2 + 5, top + ch + 6);
+        ctx.moveTo(cx - 6, top + ch + 7);
+        ctx.lineTo(cx, top + ch - 1);
+        ctx.lineTo(cx + 6, top + ch + 7);
         ctx.closePath();
-        ctx.stroke();
+        ctx.fillStyle = c.wall;
+        ctx.fill();
         ctx.beginPath();
-        ctx.moveTo(w / 2, top + ch + 6);
-        ctx.bezierCurveTo(w / 2 - 20, top + ch + 20, w / 2 + 20, top + ch + 29, w / 2, top + ch + 38);
+        ctx.moveTo(cx, top + ch + 7);
+        ctx.bezierCurveTo(cx - 20, top + ch + 20, cx + 20, top + ch + 29, cx, top + ch + 44);
+        ctx.lineWidth = 1.5;
         ctx.stroke();
       } else {
-        ctx.strokeStyle = "#5d4f72";
+        // Costuras curvas y válvula, como en un balón de voleibol.
+        ctx.save();
         ctx.beginPath();
-        ctx.ellipse(left + cw / 2, top + ch / 2, cw * 0.2, ch / 2, 0, 0, Math.PI * 2);
-        ctx.stroke();
+        ctx.ellipse(cx, cy, cw / 2 - 1, ch / 2 - 1, 0, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.strokeStyle = c.detail;
+        ctx.lineWidth = 2;
+        for (const angle of [0, (2 * Math.PI) / 3, (4 * Math.PI) / 3]) {
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(angle);
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(cw * 0.32, -ch * 0.12, cw * 0.5, ch * 0.18);
+          ctx.moveTo(0, 0);
+          ctx.quadraticCurveTo(-cw * 0.08, -ch * 0.34, cw * 0.12, -ch * 0.5);
+          ctx.stroke();
+          ctx.restore();
+        }
+        ctx.restore();
+        ctx.fillStyle = c.wall;
         ctx.beginPath();
-        ctx.moveTo(left, top + ch / 2);
-        ctx.lineTo(left + cw, top + ch / 2);
-        ctx.stroke();
+        ctx.arc(cx + cw * 0.18, top + ch * 0.2, 3, 0, Math.PI * 2);
+        ctx.fill();
       }
-    } else if (shape === "bottle") {
+      // Brillo.
+      ctx.strokeStyle = c.piston;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.roundRect(left, top, cw, ch, 18);
+      ctx.ellipse(cx, cy, cw / 2 - 9, ch / 2 - 9, 0, Math.PI * 1.08, Math.PI * 1.38);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+    } else if (shape === "bottle") {
+      // Hombros, cuello con rosca y tapa por encima de la zona del gas.
+      const neck = cw * 0.34,
+        shoulder = Math.min(20, top - 40);
+      ctx.beginPath();
+      ctx.moveTo(left, top + 18);
+      ctx.quadraticCurveTo(left, top - shoulder, cx - neck / 2, top - shoulder);
+      ctx.lineTo(cx - neck / 2, top - shoulder - 14);
+      ctx.lineTo(cx + neck / 2, top - shoulder - 14);
+      ctx.lineTo(cx + neck / 2, top - shoulder);
+      ctx.quadraticCurveTo(left + cw, top - shoulder, left + cw, top + 18);
+      ctx.lineTo(left + cw, top + ch - 14);
+      ctx.quadraticCurveTo(left + cw, top + ch, left + cw - 14, top + ch);
+      ctx.lineTo(left + 14, top + ch);
+      ctx.quadraticCurveTo(left, top + ch, left, top + ch - 14);
+      ctx.closePath();
       ctx.fill();
       ctx.stroke();
+      ctx.fillStyle = c.wall;
       ctx.beginPath();
-      ctx.moveTo(left + cw * 0.3, top);
-      ctx.lineTo(left + cw * 0.3, top - 28);
-      ctx.lineTo(left + cw * 0.7, top - 28);
-      ctx.lineTo(left + cw * 0.7, top);
-      ctx.stroke();
-      ctx.fillStyle = "#a492bf";
-      ctx.fillRect(left + cw * 0.27, top - 34, cw * 0.46, 8);
+      ctx.roundRect(cx - neck / 2 - 4, top - shoulder - 26, neck + 8, 13, 3);
+      ctx.fill();
+      ctx.strokeStyle = c.fill;
+      ctx.lineWidth = 1;
+      for (let x = cx - neck / 2 + 2; x < cx + neck / 2 + 2; x += 5) {
+        ctx.beginPath();
+        ctx.moveTo(x, top - shoulder - 24);
+        ctx.lineTo(x, top - shoulder - 15);
+        ctx.stroke();
+      }
+      ctx.strokeStyle = c.detail;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(left + 6, top + ch * 0.36, cw - 12, ch * 0.28);
+      ctx.setLineDash([]);
     } else {
       ctx.fillRect(left, top, cw, ch);
       ctx.strokeRect(left, top, cw, ch);
-      ctx.fillStyle = "#c6b8e8";
-      ctx.fillRect(left + cw - 2, top - 5, 4, ch + 10);
       if (shape === "pump") {
-        ctx.strokeStyle = "#756487";
+        const end = w - 44 + left;
+        // Cilindro con marcas, manguera y vástago con manija en T.
+        ctx.strokeStyle = c.detail;
         ctx.strokeRect(left, top, w - 44, ch);
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 10; i++) {
+          const x = left + ((w - 44) * i) / 10;
+          ctx.beginPath();
+          ctx.moveTo(x, top);
+          ctx.lineTo(x, top + (i % 5 ? 6 : 11));
+          ctx.stroke();
+        }
+        ctx.strokeStyle = c.wall;
+        ctx.lineWidth = 3;
         ctx.beginPath();
-        ctx.moveTo(left + cw, top + ch / 2);
-        ctx.lineTo(w - 20, top + ch / 2);
+        ctx.moveTo(left, cy);
+        ctx.lineTo(left - 10, cy);
+        ctx.bezierCurveTo(left - 22, cy, left - 14, top + ch + 30, left + 30, Math.min(h - 8, top + ch + 34));
         ctx.stroke();
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(left + cw, cy);
+        ctx.lineTo(end + 8, cy);
+        ctx.stroke();
+        ctx.fillStyle = c.wall;
+        ctx.beginPath();
+        ctx.roundRect(end + 8, cy - ch * 0.42, 10, ch * 0.84, 5);
+        ctx.fill();
+        ctx.lineWidth = 2;
       }
+      ctx.fillStyle = c.piston;
+      ctx.fillRect(left + cw - 2, top - 5, 4, ch + 10);
     }
     ctx.save();
     if (ellipse) {
@@ -177,7 +271,7 @@ export class ParticleField {
       const isHelium = this.gas === "Air" && p.speciesRoll < cfg.helium,
         velocity = isHelium ? heliumVelocity : gasVelocity;
       let bounced = false;
-      ctx.fillStyle = gases[isHelium ? "He" : this.gas].color;
+      ctx.fillStyle = c.gas[isHelium ? "He" : this.gas];
       ctx.shadowColor = ctx.fillStyle;
       if (!this.paused) {
         p.x += (p.vx * velocity * dt) / Math.max(1, cw - 2 * radius);
