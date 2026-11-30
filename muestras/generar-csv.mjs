@@ -1,13 +1,12 @@
 import { writeFileSync } from "node:fs";
-import { csv, experiments } from "../dist/model.js";
+import { csv, experiments, experimentState } from "../dist/model.js";
 import { beginExperiment, freshSession, recordMeasurement } from "../dist/session.js";
 
 const session = freshSession();
-for (const id of ["boyle", "temperature", "amount"]) {
+for (const id of ["boyle", "temperature", "amount", "charles"]) {
   beginExperiment(session, id);
-  const { axis, values } = experiments[id];
-  for (const value of values) {
-    session.state[axis] = value;
+  for (const value of experiments[id].values) {
+    session.state = experimentState(id, value);
     recordMeasurement(session);
   }
 }

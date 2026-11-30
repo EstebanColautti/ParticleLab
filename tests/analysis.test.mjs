@@ -15,7 +15,7 @@ test("El resumen de una serie coincide con la constante que predice el modelo", 
   assert.ok(Math.abs(theory - mean) < 1e-12);
   assert.equal(invariantFor("T", "balloon").label, "V/T");
   assert.ok(Math.abs(theoryAt(boyle[0], "V", 8) - pressure({ T: 300, V: 8, n: 0.4 })) < 1e-12);
-  assert.ok(Math.abs(theoryAt({ T: 300, V: 2, n: 0.1, outsideP: 1 }, "T", 330, "V") - 0.1 * R * 330) < 1e-12);
+  assert.ok(Math.abs(theoryAt({ T: 300, V: 2, n: 0.1, P: 1 }, "T", 330, "V") - 0.1 * R * 330) < 1e-12);
 });
 
 test("Una serie que cambia otra variable no se compara con una sola curva", () => {

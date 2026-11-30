@@ -16,11 +16,11 @@ test("Los nueve retos tienen solución, rechazan otros valores y exigen constant
   const solutions = {
     compress: 5,
     cool: 200,
-    fill: 0.03,
+    fill: 0.3,
     space: 20,
     sun: 450,
-    release: 0.02,
-    four: 0.04,
+    release: 0.4,
+    four: 0.4,
     balance: 15,
     return: 300,
   };
@@ -35,7 +35,7 @@ test("Los nueve retos tienen solución, rechazan otros valores y exigen constant
 });
 test("La comparación mide la proporción de presión, sin modificar la referencia", () => {
   const ref = { ...defaults };
-  near(comparison(ref, { ...defaults, T: 600 }), 2);
+  near(comparison(ref, { ...defaults, T: 2 * defaults.T }), 2);
   near(comparison(ref, { ...defaults, V: 20 }), 0.5);
   assert.deepEqual(ref, defaults);
 });

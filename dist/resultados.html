@@ -17,6 +17,7 @@
       <nav aria-label="Navegación principal">
         <a data-nav="home" href="index.html">Inicio</a><a data-nav="lab" href="simulador.html">Simulador</a
         ><a data-nav="scenes" href="situaciones.html">Situaciones</a
+        ><a data-nav="experiments" href="experimentos.html">Prácticas</a
         ><a data-nav="results" href="resultados.html"
           >Resultados <span id="nav-count" class="count">0</span></a
         ><a data-nav="learn" href="modelo.html">Aprende</a>
@@ -25,7 +26,15 @@
     <main id="main">
       <div class="page-heading">
         <div><h1>Tus resultados</h1></div>
-        <button id="export" class="outline">↓ Exportar todo a CSV</button>
+        <div class="heading-actions">
+          <button id="import" class="quiet">↑ Importar CSV</button
+          ><input id="import-file" type="file" accept=".csv,text/csv" hidden /><button
+            id="export"
+            class="outline"
+          >
+            ↓ Exportar todo a CSV
+          </button>
+        </div>
       </div>
       <div class="results-toolbar">
         <label for="result-mode">Situación</label
@@ -33,7 +42,8 @@
           <option value="free">Exploración libre</option>
           <option value="boyle">Ley de Boyle</option>
           <option value="temperature">Presión y temperatura</option>
-          <option value="amount">Cantidad de gas</option></select
+          <option value="amount">Cantidad de gas</option>
+          <option value="charles">Ley de Charles</option></select
         ><span id="row-count" class="muted"></span>
       </div>
       <div id="results-empty" class="panel empty-state" hidden>
@@ -93,7 +103,9 @@
         </div>
       </div>
       <div class="bottom-hint">
-        <span>Los datos se conservan en esta pestaña. Exporta antes de cerrarla.</span
+        <span
+          >Los datos se guardan en este navegador. Exporta el CSV para entregarlos o pasarlos a otro
+          equipo.</span
         ><a href="simulador.html">Volver al simulador →</a>
       </div>
       <dialog id="delete-dialog">

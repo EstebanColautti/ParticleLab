@@ -16,6 +16,7 @@ El deslizador y la entrada numérica ofrecen otra forma de ajustar el mismo obje
 - **Inicio:** propósito del laboratorio y accesos a situaciones, prácticas y retos.
 - **Simulador:** volver al objeto o estado que estabas usando.
 - **Situaciones:** elegir otro contexto o explorar sin escenario.
+- **Prácticas:** las cuatro prácticas guiadas (Boyle, presión y temperatura, cantidad de gas y Charles).
 - **Resultados:** consultar cada serie, comparar con el modelo, descargar la gráfica o los datos, o borrar una serie.
 - **Aprende:** fundamentos, límites, fuentes y prácticas para clase.
 
@@ -39,7 +40,7 @@ En pantalla, presiones y comparaciones usan cuatro cifras significativas. Tablas
 
 **Exportar todo a CSV** descarga todos los registros: experimento, T_K, V_L, n_mol, P_atm, gas, v_rms_m_s y situacion, además de fracción de helio, presión exterior, temperatura ambiente, apertura de válvula, intercambio térmico y duración. Se usa coma separadora y punto decimal. **Borrar esta serie** pide confirmación y conserva las demás.
 
-Los datos y preferencias se conservan en sessionStorage al navegar o recargar la pestaña. Exporta antes de cerrarla; el navegador puede eliminar la sesión según su configuración.
+Los datos y preferencias se guardan en este navegador (localStorage) y siguen ahí al cerrar la pestaña. Para entregarlos o pasarlos a otro equipo, exporta el CSV; **Importar CSV** vuelve a cargar un archivo exportado sin duplicar registros. Si el navegador borra los datos del sitio, se pierden, así que conviene exportar al terminar.
 
 ## Exploración libre y retos
 En Situaciones, elige **Explorar sin escenario** para editar una variable a la vez. Límites generales: T = 100–600 K, V = 0.1–30 L y n = 0.010–1 mol. Las situaciones usan intervalos propios más acotados.
@@ -47,13 +48,13 @@ En Situaciones, elige **Explorar sin escenario** para editar una variable a la v
 **Retos rápidos** ofrece nueve objetivos de presión. Solo la variable necesaria queda editable. Ajusta, comprueba y consulta una pista si la necesitas. Repetir un reto completado no aumenta el contador.
 
 ## Prácticas para clase
-En Aprende → Prácticas para clase están las actividades de cinco condiciones: Boyle, presión–temperatura y cantidad de gas. Guardar y continuar prepara el siguiente paso. Actualizar un paso sustituye su dato sin duplicarlo.
+En **Prácticas** (menú superior) están las cuatro actividades de cinco condiciones: Boyle, presión–temperatura, cantidad de gas y Charles. Parten de 25 °C, 10 L y 0.40 mol, cerca de 1 atm. En Charles la presión queda fija en 1 atm y el volumen se ajusta solo. Guardar y continuar prepara el siguiente paso. Actualizar un paso sustituye su dato sin duplicarlo.
 
 ## Accesibilidad
 Tab recorre controles; Enter/Espacio activa botones y las flechas ajustan deslizadores. El émbolo admite flechas izquierda/derecha y Home/End. Las tablas ofrecen los valores de las gráficas en texto.
 
 ## Ejecutar localmente
-Desde el proyecto descomprimido:
+Desde una copia del repositorio:
 
 ```sh
 python -m http.server 8765 --directory dist
@@ -65,7 +66,7 @@ Abre http://localhost:8765. Pruebas con Node.js:
 npm test
 ```
 
-No se usan bibliotecas JavaScript externas. La fuente Lora tiene respaldo serif del sistema. El logo es SVG vectorial sin letras: partículas en una cámara con pared móvil.
+No se usan bibliotecas JavaScript externas. La fuente Lora (SIL OFL 1.1) va incluida en `dist/fonts/`, así que el sitio no necesita internet; tiene respaldo serif del sistema. El logo es SVG vectorial sin letras: partículas en una cámara con pared móvil.
 
 ## Personalizar
 El botón abre un panel con tres pestañas; los menús, tarjetas y controles mantienen el tema oscuro y lavanda.

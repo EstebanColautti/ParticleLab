@@ -1,7 +1,8 @@
-import { defaults, experiments, pressure, parseValue } from "./model.js";
+import { defaults, experiments, experimentState, pressure, parseValue } from "./model.js";
 import { gases, rmsSpeed } from "./discovery.js";
 import { controlDefaults, normalizeControls, resetPhysicalControls, effectiveRms } from "./environment.js";
-export const storageKey = "particlelab-session-v2";
+// v3: prácticas con n = 0.4 mol; los datos de v2 no se mezclan con las nuevas condiciones.
+export const storageKey = "particlelab-session-v3";
 export function freshSession() {
   return {
     state: { ...defaults },
@@ -41,7 +42,7 @@ export function beginExperiment(session, mode) {
   session.mode = mode;
   session.state = { ...defaults, ...experiments[mode].locks };
   session.step = mode === "free" ? 0 : Math.max(0, nextMissing(session));
-  if (mode !== "free") session.state[experiments[mode].axis] = experiments[mode].values[session.step];
+  if (mode !== "free") session.state = experimentState(mode, experiments[mode].values[session.step]);
 }
 export function recordMeasurement(session) {
   const cfg = normalizeControls(session.controls),
@@ -101,4 +102,12 @@ export function saveSession(storage, session) {
   } catch {
     return false;
   }
+}
+// Agrega filas importadas sin duplicar las que ya existen.
+export function importRecords(session, rows) {
+  const same = (a, b) =>
+    ["mode", "scene", "T", "V", "n", "gas"].every((k) => (a[k] ?? null) === (b[k] ?? null));
+  const fresh = rows.filter((row) => !session.records.some((r) => same(r, row)));
+  session.records.push(...fresh);
+  return fresh.length;
 }
