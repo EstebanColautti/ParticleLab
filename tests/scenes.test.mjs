@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { scenes, startScene, setSceneValue } from "../dist/scenes.js";
-import { pressure } from "../dist/model.js";
+import { pressure, R } from "../dist/model.js";
+import { advanceEnvironment, controlDefaults, controlRanges } from "../dist/environment.js";
 import { freshSession, recordMeasurement } from "../dist/session.js";
 const near = (a, b) => assert.ok(Math.abs(a - b) < 1e-9, `${a} != ${b}`);
 test("Bomba y balón responden a compresión e inyección con constantes correctas", () => {
@@ -58,4 +59,25 @@ test("Olla y llanta conservan el volumen; el globo soplado crece en proporción 
     assert.ok(["piston", "rigid", "flexible"].includes(scene.kind));
     assert.ok(scene.start[scene.axis] >= scene.range[0] && scene.start[scene.axis] <= scene.range[1]);
   }
+});
+test("Personalizar no saca la variable de una situación de su intervalo", () => {
+  const [coldC, hotC] = controlRanges.ambientC;
+  for (const scene of Object.values(scenes).filter((s) => s.axis === "T")) {
+    assert.ok(scene.range[0] <= coldC + 273.15 + 1e-9 && scene.range[1] >= hotC + 273.15 - 1e-9, scene.title);
+  }
+  // Válvula abierta con poca presión exterior: el balón se detiene en su mínimo de n.
+  const ball = scenes.ball,
+    { state, limited } = advanceEnvironment(
+      ball.start,
+      { ...controlDefaults, outsideP: 0.5, valve: 1, duration: 60 },
+      ball.kind,
+      { n: ball.range },
+    );
+  assert.equal(state.n, ball.range[0]);
+  assert.ok(limited);
+});
+test("El globo soplado cabe en su escala de dibujo en el peor caso", () => {
+  const g = scenes.inflate,
+    worst = (g.range[1] * R * (controlRanges.ambientC[1] + 273.15)) / controlRanges.outsideP[0];
+  assert.ok(worst <= g.maxVolume, `${worst} > ${g.maxVolume}`);
 });

@@ -67,6 +67,10 @@ test("La sesión conserva condiciones y registros entre páginas y rechaza datos
   assert.ok(saveSession(storage, s));
   assert.deepEqual(loadSession(storage), s);
   assert.equal(loadSession({ getItem: () => "{broken" }).records.length, 0);
+  // Una referencia corrupta se descarta sin perder los registros.
+  const corrupt = loadSession({ getItem: () => JSON.stringify({ ...s, reference: { T: "x", V: 1, n: 1 } }) });
+  assert.equal(corrupt.reference, null);
+  assert.equal(corrupt.records.length, 1);
   assert.equal(
     saveSession(
       {

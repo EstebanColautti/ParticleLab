@@ -20,6 +20,7 @@ import {
   defaultSeries,
   varyingKeys,
   importRecords,
+  storageKey,
 } from "./session.js";
 import { gases, rmsSpeed, missions, missionSolved, comparison } from "./discovery.js";
 import { scenes, startScene, setSceneValue } from "./scenes.js";
@@ -48,6 +49,16 @@ const names = { T: "Temperatura", V: "Volumen", n: "Cantidad de gas" },
   increments = { T: 1, V: 0.1, n: 0.001 };
 const fmt = (key, value) => Number(value.toFixed(key === "n" ? 5 : key === "V" ? 3 : 2)).toString();
 const persist = () => saveSession(storage, session);
+// Otra pestaña guardó: se adoptan sus registros y retos para no borrarlos en el siguiente guardado.
+// El estado de trabajo (situación, variables, práctica) sigue siendo propio de cada pestaña.
+addEventListener("storage", (event) => {
+  if (event.key !== storageKey || !event.newValue) return;
+  const other = loadSession(storage);
+  session.records = other.records;
+  session.solved = other.solved;
+  updateCount();
+  document.dispatchEvent(new Event("recordschange"));
+});
 const calm = matchMedia("(prefers-reduced-motion: reduce)");
 // Pequeño pulso para señalar que un valor cambió.
 function pulse(el) {
@@ -712,6 +723,10 @@ function initLab() {
     if (session.mode !== "free") beginExperiment(session, "free");
     persist();
   }
+  document.addEventListener("recordschange", () => {
+    complete = session.mode !== "free" && nextMissing(session) < 0;
+    update();
+  });
   complete = session.mode !== "free" && nextMissing(session) < 0;
   drawVariables();
   drawControl();
@@ -920,6 +935,10 @@ function initResults() {
     toast("Serie eliminada. Las demás se conservan.");
   });
   document.addEventListener("themechange", () => rowsForMode().length && render());
+  document.addEventListener("recordschange", () => {
+    updateLabels();
+    render();
+  });
   // Al imprimir se usa el tema claro para que la gráfica salga legible en papel.
   let printTheme = null;
   addEventListener("beforeprint", () => {

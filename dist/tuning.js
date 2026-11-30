@@ -206,7 +206,13 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
     if (isLocked() || invalid.size) return;
     const before = { ...session.state };
     if (preset) session.controls = normalizeControls({ ...session.controls, ...preset.controls });
-    const result = advanceEnvironment(before, session.controls, getScene()?.kind);
+    const scene = getScene(),
+      result = advanceEnvironment(
+        before,
+        session.controls,
+        scene?.kind,
+        scene ? { [scene.axis]: scene.range } : {},
+      );
     session.state = result.state;
     session.reference = { ...before };
     field.burst = 1;
@@ -215,7 +221,7 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
     const delta = session.state.T - before.T;
     notify(
       result.limited
-        ? "Se alcanzó un límite del modelo. Prueba un intervalo más corto."
+        ? "Se alcanzó un límite de esta situación; el valor se detuvo en el borde."
         : `${preset ? preset.name + " · " : ""}${result.elapsed} s simulados · ${delta >= 0 ? "+" : ""}${delta.toFixed(1)} °C`,
     );
   }

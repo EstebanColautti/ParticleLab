@@ -87,3 +87,10 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - El menú ya no se parte en dos líneas entre 701 y 1100 px con el botón "Tema oscuro".
 - Contador de Resultados en tema claro oscurecido a #46307f (5.4:1).
 - axe-core sin violaciones en las seis páginas y las tres situaciones nuevas, en ambos temas, a 375, 1024 y 1366 px; sin desbordamiento horizontal.
+
+## Correcciones de la revisión de calidad
+- Dos pestañas del simulador con una medición cada una guardan los dos registros (antes se perdía uno). Las pestañas comparten registros y retos; cada una conserva su situación y variables.
+- Olla de −20 a 120 °C y llanta de −40 a 60 °C, para cubrir la temperatura ambiente de Personalizar. Con Frío de montaña la olla queda en 1.81 °C y con Tarde al sol la llanta en 44.32 °C, ambos válidos. El entorno detiene la variable de la situación en su borde: con válvula abierta y 0.5 atm afuera, el balón para en 0.15 mol y muestra un aviso.
+- El globo soplado usa una escala de 11 L (peor caso 10.9 L) y ningún dibujo rebasa el lienzo.
+- Una referencia corrupta en el almacenamiento se descarta al cargar; el simulador se dibuja completo y conserva los registros.
+- 30 pruebas; nuevas para intervalos con Personalizar, escala del globo y referencia corrupta.
