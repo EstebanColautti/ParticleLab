@@ -39,6 +39,12 @@ export class ParticleField {
         Object.keys(gases).map((id) => [id, get(`--gas-${id.toLowerCase()}`, gases[id].color)]),
       ),
     };
+    // En tema oscuro el halo es del color del gas; el claro define tonos propios más luminosos.
+    this.palette.glow = Object.fromEntries(
+      Object.keys(gases).map((id) => [id, get(`--glow-${id.toLowerCase()}`, this.palette.gas[id])]),
+    );
+    this.palette.trackedGlow = get("--canvas-tracked-glow", this.palette.tracked);
+    this.palette.wallGlow = get("--canvas-wall-glow", "");
   }
   resize() {
     const rect = this.canvas.getBoundingClientRect(),
@@ -75,7 +81,7 @@ export class ParticleField {
       top = 25,
       cw = ((w - 44) * s.V) / (this.maxVolume || 30),
       ch = h - 50;
-    const ellipse = shape === "ball" || shape === "balloon";
+    const ellipse = shape === "ball" || shape === "balloon" || shape === "tire";
     if (shape === "pump") {
       ch = Math.min(170, h * 0.48);
       top = (h - ch) / 2;
@@ -87,10 +93,17 @@ export class ParticleField {
       left = (w - cw) / 2;
       top = (h - ch) / 2 + 14;
     }
+    if (shape === "pot") {
+      const size = Math.cbrt(s.V / 4);
+      cw = Math.min(w * 0.58, 280) * size;
+      ch = Math.min(h - 120, 210) * size;
+      left = (w - cw) / 2;
+      top = (h - ch) / 2 + 6;
+    }
     if (ellipse) {
       const base = Math.min(w - 65, h - 85);
       cw = base * Math.cbrt(s.V / (this.maxVolume || 6));
-      ch = shape === "ball" ? cw : cw * 1.12;
+      ch = shape === "balloon" ? cw * 1.12 : cw;
       left = (w - cw) / 2;
       top = (h - ch) / 2 - 8;
     }
@@ -115,6 +128,9 @@ export class ParticleField {
     ctx.fillStyle = c.fill;
     ctx.strokeStyle = c.wall;
     ctx.lineWidth = 2;
+    // Halo del recipiente solo en tema claro; en el oscuro el contraste ya da el brillo.
+    ctx.shadowColor = c.wallGlow || "transparent";
+    ctx.shadowBlur = c.wallGlow && cfg.glow ? 12 : 0;
     const cx = left + cw / 2,
       cy = top + ch / 2;
     if (ellipse) {
@@ -122,7 +138,19 @@ export class ParticleField {
       ctx.ellipse(cx, cy, cw / 2, ch / 2, 0, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
-      if (shape === "balloon") {
+      if (shape === "tire") {
+        // Dibujo de la banda de rodadura.
+        ctx.strokeStyle = c.detail;
+        ctx.lineWidth = 3;
+        for (let i = 0; i < 36; i++) {
+          const a = (i * Math.PI * 2) / 36,
+            r = cw / 2;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * (r - 1), cy + Math.sin(a) * (r - 1));
+          ctx.lineTo(cx + Math.cos(a + 0.06) * (r - 9), cy + Math.sin(a + 0.06) * (r - 9));
+          ctx.stroke();
+        }
+      } else if (shape === "balloon") {
         // Nudo y cordel.
         ctx.beginPath();
         ctx.moveTo(cx - 6, top + ch + 7);
@@ -136,7 +164,7 @@ export class ParticleField {
         ctx.bezierCurveTo(cx - 20, top + ch + 20, cx + 20, top + ch + 29, cx, top + ch + 44);
         ctx.lineWidth = 1.5;
         ctx.stroke();
-      } else {
+      } else if (shape === "ball") {
         // Costuras curvas y válvula, como en un balón de voleibol.
         ctx.save();
         ctx.beginPath();
@@ -163,6 +191,7 @@ export class ParticleField {
         ctx.fill();
       }
       // Brillo.
+      ctx.shadowBlur = 0;
       ctx.strokeStyle = c.piston;
       ctx.globalAlpha = 0.35;
       ctx.lineWidth = 3;
@@ -205,6 +234,58 @@ export class ParticleField {
       ctx.setLineDash([4, 4]);
       ctx.strokeRect(left + 6, top + ch * 0.36, cw - 12, ch * 0.28);
       ctx.setLineDash([]);
+    } else if (shape === "pot") {
+      // Fuego proporcional a lo que se calienta sobre 20 °C.
+      const heat = Math.max(0, Math.min(1, (s.T - 293.15) / 100));
+      if (heat > 0) {
+        ctx.save();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = c.trail;
+        for (let i = 0; i < 5; i++) {
+          const fx = left + (cw * (i + 0.5)) / 5,
+            fh = (6 + 18 * heat) * (i % 2 ? 0.8 : 1);
+          ctx.beginPath();
+          ctx.moveTo(fx - 7, top + ch + 30);
+          ctx.quadraticCurveTo(fx - 6, top + ch + 30 - fh * 0.6, fx, top + ch + 30 - fh);
+          ctx.quadraticCurveTo(fx + 6, top + ch + 30 - fh * 0.6, fx + 7, top + ch + 30);
+          ctx.closePath();
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+      // Asas, cuerpo, tapa con borde y válvula con su contrapeso.
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.roundRect(left - 30, top + 12, 30, 12, 6);
+      ctx.roundRect(left + cw, top + 12, 30, 12, 6);
+      ctx.stroke();
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(left, top, cw, ch, [0, 0, 18, 18]);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c.wall;
+      ctx.fillRect(left - 8, top - 6, cw + 16, 6);
+      ctx.beginPath();
+      ctx.moveTo(left - 4, top - 6);
+      ctx.quadraticCurveTo(cx, top - 34, left + cw + 4, top - 6);
+      ctx.closePath();
+      ctx.fillStyle = c.fill;
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = c.wall;
+      ctx.fillRect(cx - 4, top - 34, 8, 12);
+      ctx.beginPath();
+      ctx.roundRect(cx - 9, top - 44, 18, 10, 4);
+      ctx.fill();
+      ctx.strokeStyle = c.detail;
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(left + 8, top + ch * 0.5);
+      ctx.lineTo(left + cw - 8, top + ch * 0.5);
+      ctx.stroke();
+      ctx.setLineDash([]);
     } else {
       ctx.fillRect(left, top, cw, ch);
       ctx.strokeRect(left, top, cw, ch);
@@ -242,6 +323,7 @@ export class ParticleField {
       ctx.fillStyle = c.piston;
       ctx.fillRect(left + cw - 2, top - 5, 4, ch + 10);
     }
+    ctx.shadowBlur = 0;
     ctx.save();
     if (ellipse) {
       ctx.beginPath();
@@ -275,7 +357,7 @@ export class ParticleField {
         velocity = isHelium ? heliumVelocity : gasVelocity;
       let bounced = false;
       ctx.fillStyle = c.gas[isHelium ? "He" : this.gas];
-      ctx.shadowColor = ctx.fillStyle;
+      ctx.shadowColor = c.glow[isHelium ? "He" : this.gas];
       if (!this.paused) {
         p.x += (p.vx * velocity * dt) / Math.max(1, cw - 2 * radius);
         p.y += (p.vy * velocity * dt) / Math.max(1, ch - 2 * radius);
@@ -337,7 +419,7 @@ export class ParticleField {
           while (this.trail.length > cfg.trailLength) this.trail.shift();
         }
         ctx.fillStyle = c.tracked;
-        ctx.shadowColor = c.tracked;
+        ctx.shadowColor = c.trackedGlow;
         ctx.beginPath();
         ctx.arc(
           left + radius + p.x * (cw - 2 * radius),
@@ -356,6 +438,29 @@ export class ParticleField {
     }
     ctx.restore();
     ctx.shadowBlur = 0;
+    if (shape === "tire") {
+      // El rin tapa el centro: el aire ocupa solo la cámara alrededor.
+      const rim = cw * 0.27;
+      ctx.fillStyle = c.fill;
+      ctx.strokeStyle = c.wall;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rim, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.strokeStyle = c.detail;
+      for (let i = 0; i < 5; i++) {
+        const a = (i * Math.PI * 2) / 5 - Math.PI / 2;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(a) * rim * 0.28, cy + Math.sin(a) * rim * 0.28);
+        ctx.lineTo(cx + Math.cos(a) * (rim - 5), cy + Math.sin(a) * (rim - 5));
+        ctx.stroke();
+      }
+      ctx.fillStyle = c.wall;
+      ctx.beginPath();
+      ctx.arc(cx, cy, rim * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+    }
     requestAnimationFrame((next) => this.frame(next));
   }
 }

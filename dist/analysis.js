@@ -17,23 +17,33 @@ const invariants = {
     theory: (r) => (R * r.T) / r.V,
     formula: "RT/V",
   },
-  balloon: {
+};
+// A presión constante (recipiente flexible) se grafica V en lugar de P.
+const flexible = {
+  T: {
     label: "V/T",
     unit: "L/K",
     value: (r) => r.V / r.T,
     theory: (r) => (r.n * R) / r.P,
     formula: "nR/P",
   },
+  n: {
+    label: "V/n",
+    unit: "L/mol",
+    value: (r) => r.V / r.n,
+    theory: (r) => (R * r.T) / r.P,
+    formula: "RT/P",
+  },
 };
 
-export function invariantFor(axis, shape = null) {
-  return shape === "balloon" ? invariants.balloon : invariants[axis];
+export function invariantFor(axis, kind = null) {
+  return kind === "flexible" ? flexible[axis] : invariants[axis];
 }
 
 // Verdadero si solo cambia la variable del eje; si se grafica V, también debe mantenerse P.
 export function isStable(rows, axis, yKey = "P") {
   const first = rows[0],
-    keys = yKey === "V" ? ["n"] : ["T", "V", "n"].filter((k) => k !== axis),
+    keys = ["T", "n"].concat(yKey === "V" ? [] : ["V"]).filter((k) => k !== axis),
     same = (a, b) => Math.abs(a - b) < 1e-9;
   return rows.every(
     (row) =>

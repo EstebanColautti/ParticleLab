@@ -8,6 +8,8 @@ export const scenes = {
     range: [0.1, 0.5],
     maxVolume: 0.6,
     shape: "pump",
+    kind: "piston",
+    scale: "ARRASTRA EL ÉMBOLO",
     minus: "Empujar",
     plus: "Tirar",
     step: 0.05,
@@ -22,6 +24,9 @@ export const scenes = {
     range: [0.15, 0.5],
     maxVolume: 7,
     shape: "ball",
+    kind: "rigid",
+    scale: "VOLUMEN CONSTANTE",
+    capacityMax: 10,
     minus: "Sacar aire",
     plus: "Añadir aire",
     step: 0.03,
@@ -35,6 +40,9 @@ export const scenes = {
     range: [253.15, 353.15],
     maxVolume: 2,
     shape: "bottle",
+    kind: "rigid",
+    scale: "BOTELLA CERRADA",
+    capacityMax: 2,
     minus: "Enfriar",
     plus: "Calentar",
     step: 5,
@@ -49,12 +57,66 @@ export const scenes = {
     range: [253.15, 353.15],
     maxVolume: 6,
     shape: "balloon",
+    kind: "flexible",
+    scale: "PRESIÓN CONSTANTE",
     minus: "Enfriar",
     plus: "Calentar",
     step: 5,
     explanation: "El globo se adapta a la presión exterior. Más calor o más aire aumentan su volumen.",
     limit:
       "Globo flexible ideal en equilibrio con la presión exterior; no se simulan elasticidad, fugas ni rotura.",
+  },
+  pot: {
+    title: "Una olla a presión",
+    axis: "T",
+    start: { T: 293.15, V: 4, n: 4 / (R * 293.15) },
+    range: [293.15, 393.15],
+    maxVolume: 8,
+    shape: "pot",
+    kind: "rigid",
+    scale: "OLLA SELLADA",
+    capacityMax: 8,
+    minus: "Enfriar",
+    plus: "Calentar",
+    step: 5,
+    explanation: "La tapa sella la olla. Al calentar, el aire no puede expandirse y la presión sube.",
+    limit:
+      "Solo aire seco, sin agua: en una olla real la presión sube sobre todo por el vapor. No se modela la válvula de seguridad; la de Personalizar es idealizada.",
+  },
+  tire: {
+    title: "Una llanta en un día frío",
+    axis: "T",
+    start: { T: 293.15, V: 20, n: 20 / (R * 293.15) },
+    range: [233.15, 313.15],
+    maxVolume: 30,
+    shape: "tire",
+    kind: "rigid",
+    scale: "VOLUMEN CONSTANTE",
+    capacityMax: 25,
+    minus: "Enfriar",
+    plus: "Calentar",
+    step: 5,
+    explanation:
+      "La llanta casi no cambia de tamaño. Con el frío, las partículas chocan con menos fuerza y la presión baja.",
+    limit:
+      "Llanta rígida que parte de 1 atm absoluta; una real parte de unas 3 atm y cede un poco. No sirve como guía de inflado.",
+  },
+  inflate: {
+    title: "Soplar un globo",
+    axis: "n",
+    start: { T: 293.15, V: 2, n: 2 / (R * 293.15) },
+    range: [0.04, 0.2],
+    maxVolume: 6,
+    shape: "balloon",
+    kind: "flexible",
+    scale: "PRESIÓN CONSTANTE",
+    minus: "Soltar aire",
+    plus: "Soplar",
+    step: 0.01,
+    explanation:
+      "El globo se adapta a la presión exterior. Cada soplido añade aire y el volumen crece en la misma proporción.",
+    limit:
+      "Globo flexible ideal a temperatura constante; el aire del soplido entra a la misma temperatura. No se simulan elasticidad ni rotura.",
   },
 };
 export function setSceneValue(scene, state, value, outsideP = 1) {
@@ -63,9 +125,9 @@ export function setSceneValue(scene, state, value, outsideP = 1) {
     throw new Error("Fuera del rango de esta situación");
   parseValue(scene.axis, value);
   const next = { ...state, [scene.axis]: value };
-  if (scene.shape === "balloon") {
+  if (scene.kind === "flexible") {
     if (!Number.isFinite(outsideP) || outsideP <= 0) throw new Error("Presión exterior no válida");
-    next.V = (next.n * R * value) / outsideP;
+    next.V = (next.n * R * next.T) / outsideP;
     parseValue("V", next.V);
   }
   return next;

@@ -370,30 +370,23 @@ function initLab() {
       $("scene-minus").disabled = session.state[scene.axis] <= scene.range[0] + 1e-8;
       $("scene-plus").disabled = session.state[scene.axis] >= scene.range[1] - 1e-8;
       for (const [id, isPrimary] of [
-        ["scene-minus", scene.shape === "pump"],
-        ["scene-plus", scene.shape !== "pump"],
+        ["scene-minus", scene.kind === "piston"],
+        ["scene-plus", scene.kind !== "piston"],
       ]) {
         $(id).classList.toggle("primary", isPrimary);
         $(id).classList.toggle("outline", !isPrimary);
       }
     }
     const piston = $("piston-handle"),
-      pistonRange = scene?.shape === "pump" ? scene.range : limits.V;
+      pistonRange = scene?.kind === "piston" ? scene.range : limits.V;
     piston.hidden =
-      guided || (!!scene && scene.shape !== "pump") || (!!session.mission && session.axis !== "V");
+      guided || (!!scene && scene.kind !== "piston") || (!!session.mission && session.axis !== "V");
     piston.style.left = `calc(${(100 * session.state.V) / field.maxVolume}% + ${12 - (44 * session.state.V) / field.maxVolume}px)`;
     piston.setAttribute("aria-valuemin", pistonRange[0]);
     piston.setAttribute("aria-valuemax", pistonRange[1]);
     piston.setAttribute("aria-valuenow", session.state.V);
     piston.setAttribute("aria-valuetext", `${session.state.V.toFixed(2)} litros`);
-    document.querySelector(".scale").textContent = scene
-      ? {
-          pump: "ARRASTRA EL ÉMBOLO",
-          ball: "VOLUMEN CONSTANTE",
-          bottle: "BOTELLA CERRADA",
-          balloon: "PRESIÓN CONSTANTE",
-        }[scene.shape]
-      : "VOLUMEN VARIABLE →";
+    document.querySelector(".scale").textContent = scene ? scene.scale : "VOLUMEN VARIABLE →";
     $("free-controls").hidden = guided;
     $("guided-controls").hidden = !guided;
     $("reset").hidden = guided;
@@ -416,7 +409,7 @@ function initLab() {
     $("comparison-panel").hidden = !ref;
     $("pin-reference").textContent = ref ? "↺ Actualizar referencia" : "＋ Comparar con este estado";
     if (ref) {
-      const expansion = scene?.shape === "balloon";
+      const expansion = scene?.kind === "flexible";
       $("reference-pressure").previousElementSibling.textContent = expansion
         ? "Volumen de referencia"
         : "Presión de referencia";
@@ -659,7 +652,7 @@ function initLab() {
   $("scene-plus").addEventListener("click", () => changeScene(1));
   function movePiston(value) {
     const scene = getScene(),
-      range = scene?.shape === "pump" ? scene.range : limits.V;
+      range = scene?.kind === "piston" ? scene.range : limits.V;
     value = Number(Math.max(range[0], Math.min(range[1], value)).toFixed(2));
     session.axis = "V";
     session.state = scene
@@ -757,7 +750,7 @@ function initResults() {
     if (!rows.length) return;
     const scene = selectedScene(),
       axis = chartAxis(rows, scene, mode),
-      inv = invariantFor(axis, experiments[mode]?.constantP ? "balloon" : scene?.shape),
+      inv = invariantFor(axis, experiments[mode]?.constantP ? "flexible" : scene?.kind),
       showInvariant = !!scene || mode !== "free" || varyingKeys(rows).length === 1;
     $("invariant-title").textContent = `${inv.label} (${inv.unit})`;
     $("invariant-title").hidden = !showInvariant;
@@ -792,7 +785,7 @@ function initResults() {
     if (!scene && mode === "free" && varyingKeys(rows).length > 1)
       $("interpretation").textContent +=
         " Estos registros cambian más de una variable, así que la gráfica no aísla una sola relación.";
-    const yKey = scene?.shape === "balloon" || experiments[mode]?.constantP ? "V" : "P",
+    const yKey = scene?.kind === "flexible" || experiments[mode]?.constantP ? "V" : "P",
       stable = isStable(rows, axis, yKey);
     $("linearize").hidden = axis !== "V" || yKey !== "P";
     $("linearize").setAttribute("aria-pressed", String(linear));
