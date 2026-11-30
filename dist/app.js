@@ -470,8 +470,8 @@ function initLab() {
         .concat(exp.constantP ? [`presión ${exp.constantP} atm`] : [])
         .join(" · ");
     $("change-explanation").textContent = complete
-      ? "Tus cinco mediciones están listas. Ahora puedes ver el patrón en la gráfica."
-      : "Observa el gas con este valor. Al guardar, prepararemos la siguiente condición.";
+      ? "Cinco mediciones listas. Mira el patrón en Resultados."
+      : "Observa el gas y guarda para pasar al siguiente paso.";
     $("record").disabled = false;
     $("record").textContent = complete
       ? "Ver resultados →"

@@ -10,7 +10,7 @@ La portada explica el propósito y ofrece tres caminos: situaciones cotidianas, 
 | Botella al sol | Pulsa Calentar o Enfriar | Volumen y cantidad de aire |
 | Globo que se calienta | Cambia la temperatura y observa cómo crece | Presión y cantidad de aire |
 
-El deslizador y la entrada numérica ofrecen otra forma de ajustar el mismo objeto. Los otros valores se muestran, pero no se editan dentro de esa situación. Sobre esta situación explica las simplificaciones. La presión es absoluta, calculada con el gas ideal; no es una lectura manométrica ni una recomendación para objetos reales.
+También puedes usar el deslizador o escribir el valor. Las demás variables se muestran pero no se editan. **Sobre esta situación** explica las simplificaciones. La presión es absoluta y calculada con el gas ideal, no una lectura de manómetro.
 
 ## Menú
 - **Inicio:** propósito del laboratorio y accesos a situaciones, prácticas y retos.
@@ -27,9 +27,9 @@ Puedes comparar aire idealizado, helio, neón, argón y oxígeno. A iguales T, V
 
 En el teléfono, cuando la presión o el botón de guardar salen de la pantalla, una barra fija abajo los repite junto con la variable que estás cambiando.
 
-**Seguir una partícula** destaca un punto y su rastro. **Pausar** detiene solo la animación. En Opciones puedes reducir el movimiento. La velocidad en m/s es una predicción 3D; el movimiento 2D tiene escala visual y no es una medición molecular.
+**Seguir una partícula** destaca un punto y su rastro. **Pausar** detiene solo la animación, y en Opciones puedes reducir el movimiento. La velocidad en m/s es la predicción 3D; la animación usa una escala visual.
 
-La muestra base contiene entre 60 y 300 puntos; el detalle visual permite entre 30 y 450. Su conteo crece logarítmicamente con n para representar un intervalo amplio; no es el número real de moléculas ni es proporcional a él.
+El número de puntos crece con n, pero es ilustrativo: no es el número de moléculas ni proporcional a él.
 
 ## Comparar y guardar
 Cada situación empieza con una referencia. Puedes actualizarla con **Comparar con este estado** y quitarla con ×. El panel compara presiones; en el globo compara volúmenes, porque la presión permanece constante.
@@ -74,7 +74,7 @@ Abre http://localhost:8765. Pruebas con Node.js:
 npm test
 ```
 
-No se usan bibliotecas JavaScript externas. La fuente Lora (SIL OFL 1.1) va incluida en `dist/fonts/`, así que el sitio no necesita internet; tiene respaldo serif del sistema. El logo es SVG vectorial sin letras: partículas en una cámara con pared móvil.
+El sitio no usa bibliotecas externas y funciona sin internet; la fuente Lora (SIL OFL 1.1) va incluida.
 
 ## Personalizar
 El botón abre un panel con tres pestañas. En pantallas de 1100 px o más se abre al lado del recipiente, sin oscurecerlo, para ver el efecto en vivo; en pantallas más pequeñas se abre encima.
@@ -83,4 +83,4 @@ El botón abre un panel con tres pestañas. En pantallas de 1100 px o más se ab
 - **Objeto:** capacidad, cantidad de aire del globo, aire por pulsación, pasos de temperatura o émbolo, y proporción molar de helio en aire. Solo aparecen los controles útiles para el objeto. Los ajustes se aplican al momento.
 - **Vista:** velocidad, rastro, detalle, flechas, rebotes, brillo y unidades de presión. Cambian la representación sin avanzar tiempo físico.
 
-El globo responde a la presión exterior. La válvula idealizada solo se ofrece para recipientes rígidos. Masa, densidad, presión relativa y energía de traslación se consultan en Objeto. Aprende explica las ecuaciones y límites. Durante retos y prácticas el entorno y el objeto quedan bloqueados; Vista sigue disponible. Reiniciar restaura condiciones físicas y conserva preferencias visuales.
+La válvula solo existe en recipientes rígidos; el globo responde a la presión exterior. Objeto muestra masa, densidad, presión relativa y energía de traslación, y Aprende explica las ecuaciones. En retos y prácticas, Entorno y Objeto se bloquean y Vista sigue disponible. Restablecer recupera las condiciones físicas y conserva las preferencias visuales.

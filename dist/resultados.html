@@ -56,7 +56,7 @@
       <div id="results-empty" class="panel empty-state" hidden>
         <span class="empty-icon">↗</span>
         <h2>Aún no hay mediciones aquí.</h2>
-        <p>Guarda una condición del gas para empezar a construir tu gráfica.</p>
+        <p>Guarda una medición en el simulador para empezar tu gráfica.</p>
         <a href="simulador.html" class="primary">Ir al simulador →</a>
       </div>
       <div id="results-content">
@@ -102,22 +102,21 @@
             <summary>¿Qué significa esta gráfica?</summary>
             <p id="interpretation"></p>
             <p>
-              Los puntos proceden de PV = nRT. Su coincidencia con la teoría comprueba el cálculo, no
-              constituye una medición física independiente. La línea continua une los registros; la
-              discontinua es la curva del modelo con las demás condiciones del primer registro.
+              Los puntos salen de PV = nRT: coinciden con la teoría porque comprueban el cálculo, no porque
+              sean mediciones reales. La línea discontinua es el modelo con las condiciones del primer
+              registro.
             </p>
           </details>
         </div>
       </div>
       <div class="bottom-hint">
         <span
-          >Los datos se guardan en este navegador. Exporta el CSV para entregarlos o pasarlos a otro
-          equipo.</span
+          >Los datos se guardan en este navegador. Exporta el CSV para entregarlos o cambiar de equipo.</span
         ><a href="simulador.html">Volver al simulador →</a>
       </div>
       <dialog id="delete-dialog">
         <h2>¿Borrar esta serie?</h2>
-        <p>Se eliminarán las mediciones del experimento seleccionado. Las otras series se conservan.</p>
+        <p>Se eliminan las mediciones de esta serie. Las demás se conservan.</p>
         <form method="dialog">
           <button value="cancel" class="outline">Conservar datos</button
           ><button value="delete" class="danger">Borrar serie</button>
