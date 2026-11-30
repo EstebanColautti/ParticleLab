@@ -31,4 +31,6 @@ Requiere Node.js y no tiene dependencias.
 
 ## Límites
 
-La presión se calcula con la ecuación del gas ideal y la animación de partículas solo es ilustrativa. Los datos son predicciones del modelo, no mediciones físicas. Se guardan en `sessionStorage` y se pierden al cerrar la pestaña, así que conviene exportarlos antes.
+La presión se calcula con la ecuación del gas ideal y la animación de partículas solo es ilustrativa. Los datos son predicciones del modelo, no mediciones físicas. Se guardan en `localStorage` del navegador; para entregarlos o moverlos de equipo, exporta e importa el CSV.
+
+La fuente Lora (SIL OFL 1.1) va incluida en `dist/fonts/`, así que el sitio funciona sin internet.

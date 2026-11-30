@@ -21,7 +21,7 @@ const invariants = {
     label: "V/T",
     unit: "L/K",
     value: (r) => r.V / r.T,
-    theory: (r) => (r.n * R) / (r.outsideP ?? 1),
+    theory: (r) => (r.n * R) / r.P,
     formula: "nR/P",
   },
 };
@@ -30,15 +30,14 @@ export function invariantFor(axis, shape = null) {
   return shape === "balloon" ? invariants.balloon : invariants[axis];
 }
 
-// Verdadero si solo cambia la variable del eje (y, en el globo, nada más que T).
+// Verdadero si solo cambia la variable del eje; si se grafica V, también debe mantenerse P.
 export function isStable(rows, axis, yKey = "P") {
   const first = rows[0],
     keys = yKey === "V" ? ["n"] : ["T", "V", "n"].filter((k) => k !== axis),
     same = (a, b) => Math.abs(a - b) < 1e-9;
   return rows.every(
     (row) =>
-      keys.every((k) => same(row[k], first[k])) &&
-      (yKey !== "V" || same(row.outsideP ?? 1, first.outsideP ?? 1)),
+      keys.every((k) => same(row[k], first[k])) && (yKey !== "V" || Math.abs(row.P / first.P - 1) < 1e-9),
   );
 }
 
@@ -52,5 +51,5 @@ export function summarize(rows, inv) {
 // Valor del modelo en x, con las demás condiciones del primer registro.
 export function theoryAt(row, axis, x, yKey = "P") {
   const s = { ...row, [axis]: x };
-  return yKey === "V" ? (s.n * R * s.T) / (s.outsideP ?? 1) : (s.n * R * s.T) / s.V;
+  return yKey === "V" ? (s.n * R * s.T) / row.P : (s.n * R * s.T) / s.V;
 }

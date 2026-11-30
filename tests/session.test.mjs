@@ -10,16 +10,17 @@ import {
   saveSession,
   defaultSeries,
   varyingKeys,
+  importRecords,
 } from "../dist/session.js";
-import { experiments } from "../dist/model.js";
+import { experiments, experimentState } from "../dist/model.js";
 test("Cada experimento avanza por cinco condiciones y actualiza sin duplicar", () => {
-  for (const mode of ["boyle", "temperature", "amount"]) {
+  for (const mode of ["boyle", "temperature", "amount", "charles"]) {
     const s = freshSession();
     beginExperiment(s, mode);
     const exp = experiments[mode];
     for (let i = 0; i < 5; i++) {
       assert.equal(nextMissing(s), i);
-      s.state[exp.axis] = exp.values[i];
+      s.state = experimentState(mode, exp.values[i]);
       recordMeasurement(s);
     }
     assert.equal(nextMissing(s), -1);
@@ -38,8 +39,8 @@ test("Retomar un experimento conserva datos y elige el primer paso pendiente", (
   beginExperiment(s, "boyle");
   assert.equal(s.step, 1);
   assert.equal(s.state.V, 10);
-  assert.equal(s.state.T, 300);
-  assert.equal(s.state.n, 0.02);
+  assert.equal(s.state.T, 298.15);
+  assert.equal(s.state.n, 0.4);
   assert.equal(s.records.length, 2);
   beginExperiment(s, "free");
   assert.equal(s.records.length, 2);
@@ -77,4 +78,12 @@ test("La sesión conserva condiciones y registros entre páginas y rechaza datos
     ),
     false,
   );
+});
+test("Importar registros no duplica los que ya existen", () => {
+  const s = freshSession();
+  recordMeasurement(s);
+  const copy = s.records.map((row) => ({ ...row }));
+  assert.equal(importRecords(s, copy), 0);
+  assert.equal(importRecords(s, [{ ...copy[0], T: 350 }]), 1);
+  assert.equal(s.records.length, 2);
 });

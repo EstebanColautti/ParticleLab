@@ -1,5 +1,6 @@
 export const R = 0.082057;
-export const defaults = { T: 300, V: 10, n: 0.02 };
+// 25 °C, 10 L y 0.4 mol dan una presión cercana a 1 atm.
+export const defaults = { T: 298.15, V: 10, n: 0.4 };
 export const limits = { T: [100, 600], V: [0.1, 30], n: [0.01, 1] };
 export function parseValue(key, raw) {
   if (!(key in limits) || String(raw).trim() === "") throw new Error("Introduce un número válido.");
@@ -32,9 +33,9 @@ export const experiments = {
     axis: "V",
     unit: "L",
     question: "¿Qué pasa con la presión al reducir el volumen?",
-    instructions: "Con T = 300 K y n = 0.020 mol, registra los cinco volúmenes sugeridos.",
+    instructions: "Con T = 298.15 K (25 °C) y n = 0.40 mol, registra los cinco volúmenes sugeridos.",
     values: [5, 10, 15, 20, 25],
-    locks: { T: 300, n: 0.02 },
+    locks: { T: 298.15, n: 0.4 },
     interpretation:
       "Calcula PV para cada registro. ¿Por qué permanece constante? ¿Qué ocurre al reducir V a la mitad?",
   },
@@ -43,9 +44,9 @@ export const experiments = {
     axis: "T",
     unit: "K",
     question: "¿Cómo responde la presión al calentar un gas?",
-    instructions: "Con V = 10 L y n = 0.020 mol, registra las cinco temperaturas sugeridas.",
+    instructions: "Con V = 10 L y n = 0.40 mol, registra las cinco temperaturas sugeridas.",
     values: [100, 200, 300, 400, 500],
-    locks: { V: 10, n: 0.02 },
+    locks: { V: 10, n: 0.4 },
     interpretation: "Calcula P/T. ¿Qué ocurre al duplicar T? Explica por qué debes usar kelvin.",
   },
   amount: {
@@ -53,13 +54,33 @@ export const experiments = {
     axis: "n",
     unit: "mol",
     question: "¿Más gas significa mayor presión?",
-    instructions: "Con T = 300 K y V = 10 L, registra las cinco cantidades sugeridas.",
-    values: [0.01, 0.02, 0.03, 0.04, 0.05],
-    locks: { T: 300, V: 10 },
+    instructions: "Con T = 298.15 K (25 °C) y V = 10 L, registra las cinco cantidades sugeridas.",
+    values: [0.1, 0.2, 0.3, 0.4, 0.5],
+    locks: { T: 298.15, V: 10 },
     interpretation:
       "Calcula P/n. ¿Qué ocurre al duplicar n? Relaciona la tendencia con las partículas del recipiente.",
   },
+  charles: {
+    name: "Ley de Charles",
+    axis: "T",
+    unit: "K",
+    question: "¿Cómo cambia el volumen al calentar un gas a presión constante?",
+    instructions:
+      "Con P = 1 atm y n = 0.40 mol, registra las cinco temperaturas sugeridas. El volumen se ajusta solo.",
+    values: [200, 250, 300, 350, 400],
+    locks: { n: 0.4 },
+    constantP: 1,
+    interpretation:
+      "Calcula V/T. ¿Qué ocurre con el volumen al duplicar T? ¿Por qué la recta apunta al cero absoluto?",
+  },
 };
+// Estado de un paso guiado; en Charles el volumen sale de V = nRT/P.
+export function experimentState(mode, value) {
+  const exp = experiments[mode],
+    state = { ...defaults, ...exp.locks, [exp.axis]: value };
+  if (exp.constantP) state.V = (state.n * R * state.T) / exp.constantP;
+  return state;
+}
 export function csv(rows) {
   return (
     "\uFEFFexperimento,T_K,V_L,n_mol,P_atm,gas,v_rms_m_s,situacion,He_fraction,P_out_atm,T_ambient_C,valve_opening,thermal_rate_s_inv,interval_s\r\n" +
@@ -84,4 +105,44 @@ export function csv(rows) {
       )
       .join("\r\n")
   );
+}
+
+const csvFields = [
+  "T",
+  "V",
+  "n",
+  "P",
+  "gas",
+  "rms",
+  "scene",
+  "helium",
+  "outsideP",
+  "ambientC",
+  "valve",
+  "thermalRate",
+  "duration",
+];
+// Lee un CSV exportado por csv(); lanza un error si alguna fila no es válida.
+export function parseCsv(text) {
+  const lines = text
+      .replace(/^\uFEFF/, "")
+      .split(/\r?\n/)
+      .filter((line) => line.trim()),
+    modes = Object.fromEntries(Object.entries(experiments).map(([id, exp]) => [exp.name, id]));
+  if (!lines.length || !lines[0].startsWith("experimento,T_K,V_L,n_mol,P_atm"))
+    throw new Error("No es un CSV de ParticleLab.");
+  return lines.slice(1).map((line, i) => {
+    const cells = line.split(","),
+      mode = modes[cells[0]];
+    if (!mode || cells.length !== 14) throw new Error(`Fila ${i + 2} no válida.`);
+    const row = { mode };
+    csvFields.forEach((key, j) => {
+      const raw = cells[j + 1];
+      row[key] = ["gas", "scene"].includes(key) ? raw || null : raw === "" ? null : Number(raw);
+    });
+    for (const key of ["T", "V", "n"]) parseValue(key, row[key]);
+    row.P = pressure(row);
+    row.gas = row.gas === "ideal" ? null : row.gas;
+    return row;
+  });
 }

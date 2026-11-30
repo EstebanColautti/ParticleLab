@@ -1,4 +1,13 @@
-import { defaults, limits, pressure, particleCount, experiments, csv } from "./model.js";
+import {
+  defaults,
+  limits,
+  pressure,
+  particleCount,
+  experiments,
+  experimentState,
+  csv,
+  parseCsv,
+} from "./model.js";
 import { ParticleField } from "./particles.js";
 import {
   loadSession,
@@ -10,6 +19,7 @@ import {
   seriesKey,
   defaultSeries,
   varyingKeys,
+  importRecords,
 } from "./session.js";
 import { gases, rmsSpeed, missions, missionSolved, comparison } from "./discovery.js";
 import { scenes, startScene, setSceneValue } from "./scenes.js";
@@ -20,13 +30,23 @@ import { sig, niceTicks, yTicks } from "./format.js";
 import { invariantFor, isStable, summarize, theoryAt } from "./analysis.js";
 const $ = (id) => document.getElementById(id),
   page = document.body.dataset.page;
-const session = loadSession(sessionStorage);
+// localStorage conserva los datos al cerrar la pestaña; si no está disponible, se usa sessionStorage.
+const storage = (() => {
+  try {
+    localStorage.setItem("particlelab-test", "1");
+    localStorage.removeItem("particlelab-test");
+    return localStorage;
+  } catch {
+    return sessionStorage;
+  }
+})();
+const session = loadSession(storage);
 session.controls = normalizeControls(session.controls);
 const names = { T: "Temperatura", V: "Volumen", n: "Cantidad de gas" },
   units = { T: "K", V: "L", n: "mol" },
   increments = { T: 1, V: 0.1, n: 0.001 };
 const fmt = (key, value) => Number(value.toFixed(key === "n" ? 5 : key === "V" ? 3 : 2)).toString();
-const persist = () => saveSession(sessionStorage, session);
+const persist = () => saveSession(storage, session);
 function updateCount() {
   $("nav-count").textContent = session.records.length;
   $("nav-count").hidden = !session.records.length;
@@ -320,7 +340,7 @@ function initLab() {
       if (i === session.step && !complete) b.setAttribute("aria-current", "step");
       b.addEventListener("click", () => {
         session.step = i;
-        session.state = { ...defaults, ...exp.locks, [exp.axis]: value };
+        session.state = experimentState(session.mode, value);
         complete = false;
         persist();
         update();
@@ -334,6 +354,7 @@ function initLab() {
       "Constantes: " +
       Object.entries(exp.locks)
         .map(([key, v]) => `${names[key].toLowerCase()} ${fmt(key, v)} ${units[key]}`)
+        .concat(exp.constantP ? [`presión ${exp.constantP} atm`] : [])
         .join(" · ");
     $("change-explanation").textContent = complete
       ? "Tus cinco mediciones están listas. Ahora puedes ver el patrón en la gráfica."
@@ -387,7 +408,7 @@ function initLab() {
     if (next < 0) complete = true;
     else {
       session.step = next;
-      session.state[experiments[session.mode].axis] = experiments[session.mode].values[next];
+      session.state = experimentState(session.mode, experiments[session.mode].values[next]);
     }
     persist();
     update();
@@ -611,7 +632,7 @@ function initResults() {
     if (!rows.length) return;
     const scene = selectedScene(),
       axis = chartAxis(rows, scene, mode),
-      inv = invariantFor(axis, scene?.shape),
+      inv = invariantFor(axis, experiments[mode]?.constantP ? "balloon" : scene?.shape),
       showInvariant = !!scene || mode !== "free" || varyingKeys(rows).length === 1;
     $("invariant-title").textContent = `${inv.label} (${inv.unit})`;
     $("invariant-title").hidden = !showInvariant;
@@ -646,7 +667,7 @@ function initResults() {
     if (!scene && mode === "free" && varyingKeys(rows).length > 1)
       $("interpretation").textContent +=
         " Estos registros cambian más de una variable, así que la gráfica no aísla una sola relación.";
-    const yKey = scene?.shape === "balloon" ? "V" : "P",
+    const yKey = scene?.shape === "balloon" || experiments[mode]?.constantP ? "V" : "P",
       stable = isStable(rows, axis, yKey);
     $("linearize").hidden = axis !== "V" || yKey !== "P";
     $("linearize").setAttribute("aria-pressed", String(linear));
@@ -723,6 +744,30 @@ function initResults() {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     toast("CSV descargado con todas tus mediciones.");
   });
+  $("import").addEventListener("click", () => $("import-file").click());
+  $("import-file").addEventListener("change", async () => {
+    const file = $("import-file").files[0];
+    $("import-file").value = "";
+    if (!file) return;
+    try {
+      const added = importRecords(session, parseCsv(await file.text()));
+      persist();
+      updateCount();
+      updateLabels();
+      if (added) mode = seriesKey(session.records.at(-1));
+      $("result-mode").value = mode;
+      $("result-mode").dispatchEvent(new Event("change"));
+      toast(
+        added === 1
+          ? "Se importó 1 registro."
+          : added
+            ? `Se importaron ${added} registros.`
+            : "Esos registros ya estaban guardados.",
+      );
+    } catch (error) {
+      toast(`No se pudo importar: ${error.message}`);
+    }
+  });
   $("clear").addEventListener("click", () => $("delete-dialog").showModal());
   $("delete-dialog").addEventListener("close", () => {
     if ($("delete-dialog").returnValue !== "delete") return;
@@ -776,7 +821,9 @@ function renderChart(rows, axis, yKey, scene, stable, linear) {
     r = 25,
     t = 20,
     b = 55,
-    range = scene?.range || limits[axis],
+    // En Charles el eje empieza en 0 K para que se vea que la recta apunta al cero absoluto.
+    charles = yKey === "V" && !scene,
+    range = scene?.range || (charles ? [0, 500] : limits[axis]),
     [min, max] = linear
       ? [0, Math.max(...rows.map((row) => 1 / row.V)) * 1.1]
       : range.map((v) => (celsius ? v - 273.15 : v)),
@@ -795,7 +842,7 @@ function renderChart(rows, axis, yKey, scene, stable, linear) {
     for (let i = 0; i <= 160; i++) {
       const px = min + ((max - min) * i) / 160,
         modelX = linear ? 1 / px : celsius ? px + 273.15 : px;
-      if (!Number.isFinite(modelX) || modelX < limits[axis][0] - 1e-9) continue;
+      if (!Number.isFinite(modelX) || modelX < (charles ? 0 : limits[axis][0]) - 1e-9) continue;
       const py = theoryAt(rows[0], axis, modelX, yKey);
       if (py <= ymax) points.push(`${x(px).toFixed(1)},${y(py).toFixed(1)}`);
     }

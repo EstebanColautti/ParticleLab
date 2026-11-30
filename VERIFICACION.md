@@ -3,7 +3,7 @@
 20 de octubre de 2026.
 
 ## Automatización
-23 grupos aprobados: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas; serie inicial y variable de la gráfica en Resultados; formato de cifras y marcas de eje; resumen de series y curva del modelo. Sintaxis de los módulos revisada con Node.js.
+25 grupos aprobados: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas; serie inicial y variable de la gráfica en Resultados; formato de cifras y marcas de eje; resumen de series y curva del modelo; práctica de Charles; importación de CSV sin duplicados. Sintaxis de los módulos revisada con Node.js.
 
 ## Comprobaciones en navegador
 - Portada independiente sin campos, Canvas ni tablas; entrada a Situaciones y al simulador.
@@ -44,3 +44,8 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - GitHub Actions corre `npm test` en cada push y publica `dist/` en GitHub Pages.
 - Portada con propósito, tres accesos (situaciones, prácticas y retos), animación decorativa que se detiene con movimiento reducido y enlace al repositorio en el pie de todas las páginas. El acceso a retos abre la lista en el simulador.
 - Simulador a 375 px: el recipiente mide 230 px de alto y una barra fija muestra presión, variable y Guardar cuando el panel de presión sale de la pantalla; se oculta cuando ambos están visibles. Sin desbordamiento horizontal.
+- Las prácticas parten de 25 °C, 10 L y 0.40 mol (0.9786 atm). Boyle va de 1.957 a 0.3914 atm. Las tablas del apoyo académico y el CSV de muestra se recalcularon.
+- Práctica de Charles: cinco temperaturas de 200 a 400 K a 1 atm. El simulador muestra P = 1.000 atm y V de 6.565 a 13.13 L; Resultados grafica V frente a T desde 0 K con V/T = 0.03282 L/K.
+- Los datos se guardan en localStorage con la clave `particlelab-session-v3` (si no está disponible, en sessionStorage). Importar un CSV exportado agregó la fila nueva y no duplicó las existentes.
+- Prácticas aparece en el menú de todas las páginas; a 375 px el menú pasa a dos líneas sin desbordarse.
+- La fuente Lora se sirve desde `dist/fonts/` (latín y latín extendido, normal y cursiva); el sitio no hace peticiones a Google Fonts.
