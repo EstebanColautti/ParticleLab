@@ -25,7 +25,7 @@ La temperatura se muestra inicialmente en °C. El botón °C/K cambia la unidad 
 
 Puedes comparar aire idealizado, helio, neón, argón y oxígeno. A iguales T, V y n la presión ideal es la misma; la masa cambia la velocidad cuadrática media calculada. Los colores son ilustrativos.
 
-En el teléfono, cuando la presión o el botón de guardar salen de la pantalla, una barra fija abajo los repite junto con la variable que estás cambiando.
+En el teléfono el menú se desliza hacia los lados y el botón de tema queda junto al logo. Cuando la presión o el botón de guardar salen de la pantalla, una barra fija abajo los repite junto con la variable que estás cambiando.
 
 **Seguir una partícula** destaca un punto y su rastro. **Pausar** detiene solo la animación, y en Opciones puedes reducir el movimiento. La velocidad en m/s es la predicción 3D; la animación usa una escala visual.
 

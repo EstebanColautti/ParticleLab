@@ -338,7 +338,7 @@ button {
 .topbar {
   max-width: 1440px;
   margin: auto;
-  padding: 24px 5%;
+  padding: 14px 5%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -373,9 +373,9 @@ nav {
   gap: 8px;
 }
 nav a {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
-  padding: 10px 13px;
+  padding: 9px 13px;
   border-radius: 7px;
 }
 nav a[aria-current="page"] {
@@ -393,25 +393,25 @@ nav a[aria-current="page"] {
 main {
   max-width: 1280px;
   margin: auto;
-  padding: 45px 5% 25px;
-  min-height: calc(100vh - 165px);
+  padding: 28px 5% 25px;
+  min-height: calc(100vh - 140px);
 }
 .page-heading {
   display: flex;
   justify-content: space-between;
   align-items: end;
   gap: 24px;
-  margin-bottom: 30px;
+  margin-bottom: 20px;
 }
 .eyebrow {
   font-size: 12px;
   letter-spacing: 1.7px;
   color: var(--mint);
   font-weight: 600;
-  margin: 0 0 12px;
+  margin: 0 0 8px;
 }
 h1 {
-  font-size: clamp(28px, 3vw, 42px);
+  font-size: clamp(26px, 2.4vw, 36px);
   letter-spacing: -1.5px;
   line-height: 1.2;
   max-width: 790px;
@@ -556,8 +556,8 @@ input[type="checkbox"] {
 }
 .pressure {
   border-bottom: 1px solid var(--line);
-  padding-bottom: 20px;
-  margin-bottom: 21px;
+  padding-bottom: 14px;
+  margin-bottom: 16px;
 }
 .pressure .eyebrow {
   color: var(--muted);
@@ -671,14 +671,13 @@ input[type="range"] {
 .explanation {
   font-size: 13px;
   color: var(--muted);
-  margin: 18px 0 22px;
-  min-height: 40px;
+  margin: 12px 0 0;
 }
 .control-action {
-  margin-top: auto;
+  margin-top: 18px;
   display: flex;
   flex-direction: column;
-  gap: 13px;
+  gap: 10px;
   text-align: center;
 }
 .primary {
@@ -688,8 +687,8 @@ input[type="range"] {
   color: var(--t-30263d);
   border: 0;
   border-radius: 8px;
-  padding: 13px 16px;
-  font-size: 13px;
+  padding: 12px 18px;
+  font-size: 14px;
   font-weight: 700;
 }
 .secondary-link {
@@ -1627,10 +1626,10 @@ h2 {
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  margin: -6px 0 20px;
+  margin: 0 0 16px;
 }
 .lab-actions .outline {
-  font-size: 13px;
+  font-size: 14px;
 }
 #mission-score {
   display: inline-block;
@@ -2986,5 +2985,68 @@ details[open] > :not(summary) {
   html {
     scrollbar-color: var(--scroll-thumb) var(--bg);
     scrollbar-width: thin;
+  }
+}
+/* El panel de controles queda a la vista al desplazarse por el recipiente. */
+@media (min-width: 951px) {
+  .lab-layout {
+    align-items: start;
+  }
+  .workspace {
+    position: sticky;
+    top: 12px;
+  }
+  .chamber {
+    min-height: min(640px, calc(100vh - 24px));
+  }
+}
+.lab-actions {
+  justify-content: flex-start;
+  gap: 10px;
+}
+#pin-reference {
+  margin-left: auto;
+}
+/* Móvil: logo y tema en una fila, navegación deslizable debajo. */
+@media (max-width: 700px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+    padding: 12px 4% 8px;
+  }
+  .brand {
+    font-size: 21px;
+  }
+  .brand-mark {
+    width: 30px;
+    height: 30px;
+  }
+  .theme-toggle {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+    padding: 6px 8px;
+  }
+  nav {
+    grid-column: 1 / -1;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    scrollbar-width: none;
+    margin: 0 -4%;
+    padding: 0 4%;
+    mask-image: linear-gradient(90deg, #000 calc(100% - 40px), #0000);
+  }
+  nav::-webkit-scrollbar {
+    display: none;
+  }
+  nav.at-end {
+    mask-image: none;
+  }
+  nav a {
+    flex-shrink: 0;
+    padding: 8px 10px;
+    font-size: 13px;
   }
 }
