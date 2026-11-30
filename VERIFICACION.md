@@ -108,3 +108,7 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - Capturas de `docs/capturas/` rehechas con Chrome a 1280×760 (antes eran JPEG con extensión .png y mostraban un menú y unos valores antiguos).
 - Gas por defecto: aire (antes neón). La portada y el simulador libre vuelven a mostrar partículas lavanda; las sesiones guardadas conservan su gas. CSV de muestra regenerado.
 - El CI comprueba el formato con Prettier además de correr las pruebas.
+
+## CSS consolidado
+- `style.css` pasa de 3074 a 2939 líneas: un solo bloque por consulta de medios (antes había 10 de `max-width: 700px`) y 38 reglas con selector repetido unidas en una. Se quitaron cuatro declaraciones que otras reglas ya anulaban.
+- Comprobado con los estilos calculados de cada elemento y pseudoelemento en 132 vistas (seis páginas y cuatro estados del simulador, ambos temas, 375 a 1600 px, impresión de Resultados, con y sin movimiento reducido, Personalizar abierto): sin diferencias. No cubre estados `:hover` y `:focus`, pero ninguna regla unida los usa.
