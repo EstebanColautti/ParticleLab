@@ -79,14 +79,17 @@ export function balloonAtPressure(state, outsideP = 1) {
   parseValue("V", V);
   return { ...state, V };
 }
-export function advanceEnvironment(state, controls, kind = "chamber") {
+// bounds acota además la variable de una situación, por ejemplo { T: [253.15, 393.15] }.
+export function advanceEnvironment(state, controls, kind = "chamber", bounds = {}) {
   const cfg = normalizeControls(controls),
     next = { ...state },
     steps = Math.ceil(cfg.duration / 0.1),
     dt = cfg.duration / steps;
   let limited = false;
   const bounded = (key, value) => {
-    const [min, max] = limits[key];
+    const [min, max] = bounds[key]
+      ? [Math.max(limits[key][0], bounds[key][0]), Math.min(limits[key][1], bounds[key][1])]
+      : limits[key];
     const result = Math.max(min, Math.min(max, value));
     if (result !== value) limited = true;
     return result;

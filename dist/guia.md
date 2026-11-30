@@ -9,8 +9,8 @@ La portada explica el propósito y ofrece tres caminos: situaciones cotidianas, 
 | Inflar un balón | Pulsa Añadir aire o Sacar aire | Volumen y temperatura |
 | Botella al sol | Pulsa Calentar o Enfriar | Volumen y cantidad de aire |
 | Globo que se calienta | Cambia la temperatura y observa cómo crece | Presión y cantidad de aire |
-| Olla a presión | Pulsa Calentar o Enfriar, de 20 a 120 °C | Volumen y cantidad de aire |
-| Llanta en un día frío | Pulsa Enfriar o Calentar, de −40 a 40 °C | Volumen y cantidad de aire |
+| Olla a presión | Pulsa Calentar o Enfriar, de −20 a 120 °C | Volumen y cantidad de aire |
+| Llanta en un día frío | Pulsa Enfriar o Calentar, de −40 a 60 °C | Volumen y cantidad de aire |
 | Soplar un globo | Pulsa Soplar o Soltar aire | Presión y temperatura |
 
 También puedes usar el deslizador o escribir el valor. Las demás variables se muestran pero no se editan. **Sobre esta situación** explica las simplificaciones. La presión es absoluta y calculada con el gas ideal, no una lectura de manómetro.
@@ -45,7 +45,7 @@ En pantalla, presiones y comparaciones usan cuatro cifras significativas. Tablas
 
 **Exportar todo a CSV** descarga todos los registros: experimento, T_K, V_L, n_mol, P_atm, gas, v_rms_m_s y situacion, además de fracción de helio, presión exterior, temperatura ambiente, apertura de válvula, intercambio térmico y duración. Se usa coma separadora y punto decimal. **Borrar esta serie** pide confirmación y conserva las demás.
 
-Los datos y preferencias se guardan en este navegador (localStorage) y siguen ahí al cerrar la pestaña. Para entregarlos o pasarlos a otro equipo, exporta el CSV; **Importar CSV** vuelve a cargar un archivo exportado sin duplicar registros. Si el navegador borra los datos del sitio, se pierden, así que conviene exportar al terminar.
+Los datos y preferencias se guardan en este navegador (localStorage) y siguen ahí al cerrar la pestaña. Para entregarlos o pasarlos a otro equipo, exporta el CSV; **Importar CSV** vuelve a cargar un archivo exportado sin duplicar registros. Si tienes el sitio abierto en varias pestañas, todas comparten los mismos registros. Si el navegador borra los datos del sitio, se pierden, así que conviene exportar al terminar.
 
 ## Exploración libre y retos
 En Situaciones, elige **Explorar sin escenario** para editar una variable a la vez. Límites generales: T = 100–600 K, V = 0.1–30 L y n = 0.010–1 mol. Las situaciones usan intervalos propios más acotados.
@@ -86,4 +86,4 @@ El botón abre un panel con tres pestañas. En pantallas de 1100 px o más se ab
 - **Objeto:** capacidad, cantidad de aire del globo, aire por pulsación, pasos de temperatura o émbolo, y proporción molar de helio en aire. Solo aparecen los controles útiles para el objeto. Los ajustes se aplican al momento.
 - **Vista:** velocidad, rastro, detalle, flechas, rebotes, brillo y unidades de presión. Cambian la representación sin avanzar tiempo físico.
 
-La válvula solo existe en recipientes rígidos; el globo responde a la presión exterior. Objeto muestra masa, densidad, presión relativa y energía de traslación, y Aprende explica las ecuaciones. En retos y prácticas, Entorno y Objeto se bloquean y Vista sigue disponible. Restablecer recupera las condiciones físicas y conserva las preferencias visuales.
+La válvula solo existe en recipientes rígidos; el globo responde a la presión exterior. Objeto muestra masa, densidad, presión relativa y energía de traslación, y Aprende explica las ecuaciones. En retos y prácticas, Entorno y Objeto se bloquean y Vista sigue disponible. Restablecer recupera las condiciones físicas y conserva las preferencias visuales. Si el entorno lleva la variable de una situación a su borde, el valor se detiene ahí y aparece un aviso.

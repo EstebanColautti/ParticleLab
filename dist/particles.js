@@ -87,22 +87,23 @@ export class ParticleField {
       top = (h - ch) / 2;
     }
     if (shape === "bottle") {
-      const size = Math.cbrt(s.V / 2);
+      const size = Math.min(1, Math.cbrt(s.V / 2));
       cw = Math.min(w * 0.52, 220) * size;
       ch = Math.min(h - 95, 300) * size;
       left = (w - cw) / 2;
       top = (h - ch) / 2 + 14;
     }
     if (shape === "pot") {
-      const size = Math.cbrt(s.V / 4);
-      cw = Math.min(w * 0.58, 280) * size;
-      ch = Math.min(h - 120, 210) * size;
+      const size = Math.min(1.26, Math.cbrt(s.V / 4));
+      // Deja sitio a las asas, la tapa y el fuego.
+      cw = Math.min(w - 80, Math.min(w * 0.58, 280) * size);
+      ch = Math.min(h - 100, Math.min(h - 120, 210) * size);
       left = (w - cw) / 2;
       top = (h - ch) / 2 + 6;
     }
     if (ellipse) {
       const base = Math.min(w - 65, h - 85);
-      cw = base * Math.cbrt(s.V / (this.maxVolume || 6));
+      cw = base * Math.min(1, Math.cbrt(s.V / (this.maxVolume || 6)));
       ch = shape === "balloon" ? cw * 1.12 : cw;
       left = (w - cw) / 2;
       top = (h - ch) / 2 - 8;

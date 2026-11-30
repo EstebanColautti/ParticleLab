@@ -90,7 +90,14 @@ export function loadSession(storage) {
       if (!experiments[row.mode]) throw Error();
       pressure(row);
     }
-    return { ...freshSession(), ...saved, controls: normalizeControls(saved.controls) };
+    // Una referencia inválida no invalida la sesión: solo se descarta.
+    let reference = saved.reference ?? null;
+    try {
+      if (reference) pressure(reference);
+    } catch {
+      reference = null;
+    }
+    return { ...freshSession(), ...saved, reference, controls: normalizeControls(saved.controls) };
   } catch {
     return freshSession();
   }
