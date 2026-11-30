@@ -32,6 +32,9 @@ export class ParticleField {
       wall: get("--canvas-wall", "#a492bf"),
       detail: get("--canvas-detail", "#5d4f72"),
       piston: get("--mint", "#c6b8e8"),
+      trail: get("--canvas-trail", "#e6c7b299"),
+      tracked: get("--canvas-tracked", "#f7e6d5"),
+      trackedRing: get("--canvas-tracked-ring", "#18171c"),
       gas: Object.fromEntries(
         Object.keys(gases).map((id) => [id, get(`--gas-${id.toLowerCase()}`, gases[id].color)]),
       ),
@@ -262,7 +265,7 @@ export class ParticleField {
       );
       for (const p of this.trail)
         ctx.lineTo(left + radius + p.x * (cw - 2 * radius), top + radius + p.y * (ch - 2 * radius));
-      ctx.strokeStyle = "#e6c7b299";
+      ctx.strokeStyle = c.trail;
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
@@ -333,8 +336,8 @@ export class ParticleField {
           this.trail.push({ x: p.x, y: p.y });
           while (this.trail.length > cfg.trailLength) this.trail.shift();
         }
-        ctx.fillStyle = "#f7e6d5";
-        ctx.shadowColor = "#efd6b9";
+        ctx.fillStyle = c.tracked;
+        ctx.shadowColor = c.tracked;
         ctx.beginPath();
         ctx.arc(
           left + radius + p.x * (cw - 2 * radius),
@@ -344,6 +347,11 @@ export class ParticleField {
           Math.PI * 2,
         );
         ctx.fill();
+        // Borde para que la partícula seguida se distinga del resto en ambos temas.
+        ctx.shadowBlur = 0;
+        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = c.trackedRing;
+        ctx.stroke();
       }
     }
     ctx.restore();

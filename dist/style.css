@@ -51,6 +51,9 @@
   --canvas-fill: #211d2c;
   --canvas-wall: #a492bf;
   --canvas-detail: #5d4f72;
+  --canvas-trail: #e6c7b299;
+  --canvas-tracked: #f7e6d5;
+  --canvas-tracked-ring: #18171c;
   --gas-air: #c6b8e8;
   --gas-he: #e6c7b2;
   --gas-ne: #c6b8e8;
@@ -169,6 +172,9 @@
   --canvas-fill: #efe5d7;
   --canvas-wall: #614b80;
   --canvas-detail: #ab9fbd;
+  --canvas-trail: #c2410cb3;
+  --canvas-tracked: #c2410c;
+  --canvas-tracked-ring: #fff8ee;
   --gas-air: #5e44a0;
   --gas-he: #97502a;
   --gas-ne: #5e44a0;
@@ -2053,9 +2059,19 @@ td:nth-child(5) {
   white-space: nowrap;
 }
 .select-chevron {
-  font-size: 17px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
   color: var(--mint);
-  line-height: 1;
+  transition: transform 0.2s ease;
+}
+.select-chevron svg {
+  display: block;
+}
+.select-trigger[aria-expanded="true"] .select-chevron {
+  transform: rotate(180deg);
 }
 .select-trigger[aria-expanded="true"] {
   border-color: var(--mint);
@@ -2746,7 +2762,165 @@ dialog.tuning-drawer.docked {
   }
 }
 /* Impresión de Resultados: solo la gráfica, el resumen y la tabla. */
+/* Animaciones: cortas y suaves; se desactivan con movimiento reducido. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes menu-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.98);
+  }
+}
+@keyframes drawer-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+main > * {
+  animation: rise 0.4s ease-out both;
+}
+main > :nth-child(2) {
+  animation-delay: 0.05s;
+}
+main > :nth-child(3) {
+  animation-delay: 0.1s;
+}
+main > :nth-child(n + 4) {
+  animation-delay: 0.15s;
+}
+.scene-cards > *,
+.experiment-cards > *,
+.home-paths > *,
+.laws > figure {
+  animation: rise 0.45s ease-out both;
+}
+.scene-cards > :nth-child(2),
+.experiment-cards > :nth-child(2),
+.home-paths > :nth-child(2),
+.laws > figure:nth-of-type(2) {
+  animation-delay: 0.08s;
+}
+.scene-cards > :nth-child(3),
+.experiment-cards > :nth-child(3),
+.home-paths > :nth-child(3),
+.laws > figure:nth-of-type(3) {
+  animation-delay: 0.16s;
+}
+.scene-cards > :nth-child(4),
+.experiment-cards > :nth-child(4),
+.laws > figure:nth-of-type(4) {
+  animation-delay: 0.24s;
+}
+.scene-card,
+.experiment-card,
+.home-path,
+.law {
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.scene-card:hover,
+.experiment-card:hover,
+.home-path:hover {
+  transform: translateY(-2px);
+}
+button,
+.primary,
+.outline,
+.quiet,
+nav a {
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease,
+    filter 0.15s ease,
+    transform 0.1s ease;
+}
+button:active:not(:disabled),
+.primary:active,
+.outline:active {
+  transform: scale(0.97);
+}
+.select-menu:popover-open {
+  animation: menu-in 0.15s ease-out;
+}
+dialog[open] {
+  animation: rise 0.2s ease-out;
+}
+dialog.tuning-drawer[open] {
+  animation: drawer-in 0.25s ease-out;
+}
+dialog[open]::backdrop {
+  animation: backdrop-in 0.25s ease-out;
+}
+details[open] > :not(summary) {
+  animation: rise 0.25s ease-out;
+}
+.quiz-why:not([hidden]),
+#quiz-score:not(:empty),
+#mission-panel:not([hidden]),
+#comparison-panel:not([hidden]) {
+  animation: rise 0.25s ease-out;
+}
+.law-curve {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 1s ease-out;
+}
+.law:not(.drawn) .law-curve {
+  stroke-dashoffset: 1;
+}
+.law-extra {
+  transition: opacity 0.4s ease 0.8s;
+}
+.law:not(.drawn) .law-extra {
+  opacity: 0;
+}
+/* Al cambiar de tema, los colores se funden en lugar de saltar. */
+.theme-fade,
+.theme-fade *,
+.theme-fade *::before,
+.theme-fade *::after {
+  transition:
+    background-color 0.35s ease,
+    color 0.35s ease,
+    border-color 0.35s ease,
+    fill 0.35s ease,
+    stroke 0.35s ease !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}
 @media print {
+  .law-curve {
+    stroke-dashoffset: 0 !important;
+  }
+  .law-extra {
+    opacity: 1 !important;
+  }
+  main > *,
+  .laws > figure {
+    animation: none !important;
+  }
   body {
     background: #fff;
     color: #000;
@@ -2779,5 +2953,38 @@ dialog.tuning-drawer.docked {
   }
   .data-panel details > p {
     display: block;
+  }
+}
+#pressure {
+  display: inline-block;
+  transform-origin: left bottom;
+}
+/* Barra de desplazamiento con los colores del tema. */
+:root {
+  --scroll-thumb: color-mix(in oklab, var(--mint) 45%, var(--bg));
+  --scroll-thumb-hover: color-mix(in oklab, var(--mint) 75%, var(--bg));
+}
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border: 3px solid var(--bg);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--scroll-thumb-hover);
+}
+::-webkit-scrollbar-corner {
+  background: var(--bg);
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-color: var(--scroll-thumb) var(--bg);
+    scrollbar-width: thin;
   }
 }

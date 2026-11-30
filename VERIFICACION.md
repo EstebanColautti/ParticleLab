@@ -66,3 +66,8 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - Tema claro en beige: los neutros pasan de lavanda a beige en OKLCH conservando su luminosidad; las selecciones mantienen un lavanda suave y el acento violeta, complementario del beige. Helio en terracota y argón en verde azulado. axe-core no reporta violaciones en las seis páginas en ambos temas.
 - El logo tiene una versión para el tema claro (`logo-claro.svg`) que se aplica en cabecera, portada, pie y Personalizar; la barra del navegador móvil usa el color de fondo de cada tema.
 - Oxígeno (O₂, 31.998 g/mol) como quinto gas: a 300 K da unos 484 m/s, algo menos que el aire, y la misma presión ideal que los demás.
+- Flecha de los menús desplegables en SVG, centrada; gira al abrir.
+- Partícula seguida y su rastro con color propio por tema (naranja con borde claro en tema claro).
+- Animaciones de entrada de páginas, tarjetas y paneles, menús, Personalizar, acordeones, explicaciones de la autoevaluación, pulso de la presión y del contador de Resultados, curvas de Aprende dibujadas al entrar en pantalla y fundido al cambiar de tema. Con movimiento reducido se desactivan; al imprimir, las curvas se muestran completas.
+- Barra de desplazamiento con los colores del tema.
+- axe-core sin violaciones en las seis páginas y ambos temas, medido al terminar las animaciones.

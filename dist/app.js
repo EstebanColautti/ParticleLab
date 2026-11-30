@@ -48,8 +48,19 @@ const names = { T: "Temperatura", V: "Volumen", n: "Cantidad de gas" },
   increments = { T: 1, V: 0.1, n: 0.001 };
 const fmt = (key, value) => Number(value.toFixed(key === "n" ? 5 : key === "V" ? 3 : 2)).toString();
 const persist = () => saveSession(storage, session);
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+// Pequeño pulso para señalar que un valor cambió.
+function pulse(el) {
+  if (!calm.matches && el.animate)
+    el.animate([{ transform: "scale(1)" }, { transform: "scale(1.06)" }, { transform: "scale(1)" }], {
+      duration: 260,
+      easing: "ease-out",
+    });
+}
 function updateCount() {
+  const before = Number($("nav-count").textContent);
   $("nav-count").textContent = session.records.length;
+  if (session.records.length > before) pulse($("nav-count"));
   $("nav-count").hidden = !session.records.length;
 }
 function toast(message) {
@@ -61,6 +72,11 @@ function toast(message) {
 document.querySelector(`[data-nav="${page}"]`)?.setAttribute("aria-current", "page");
 // Tema claro para proyector; se guarda por navegador y avisa a quien dibuja con los colores del tema.
 function setTheme(theme, save = true) {
+  if (save) {
+    document.documentElement.classList.add("theme-fade");
+    clearTimeout(setTheme.timer);
+    setTheme.timer = setTimeout(() => document.documentElement.classList.remove("theme-fade"), 400);
+  }
   if (theme === "light") document.documentElement.dataset.theme = "light";
   else delete document.documentElement.dataset.theme;
   if (save)
@@ -92,6 +108,18 @@ if (page === "results") initResults();
 if (page === "learn") initLearn();
 
 function initLearn() {
+  // Las curvas se dibujan al entrar en pantalla.
+  const laws = document.querySelectorAll(".law");
+  if ("IntersectionObserver" in window) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries)
+        if (e.isIntersecting) {
+          e.target.classList.add("drawn");
+          seen.unobserve(e.target);
+        }
+    });
+    laws.forEach((law) => seen.observe(law));
+  } else laws.forEach((law) => law.classList.add("drawn"));
   const form = $("quiz");
   const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
   for (const q of questions) {
@@ -357,7 +385,11 @@ function initLab() {
     $("free-controls").hidden = guided;
     $("guided-controls").hidden = !guided;
     $("reset").hidden = guided;
-    $("pressure").textContent = sig(pressureDisplay(pressure(session.state), cfg.pressureUnit));
+    const shown = sig(pressureDisplay(pressure(session.state), cfg.pressureUnit));
+    if ($("pressure").textContent !== shown) {
+      if ($("pressure").textContent) pulse($("pressure"));
+      $("pressure").textContent = shown;
+    }
     document.querySelector(".pressure>div>span").textContent = cfg.pressureUnit;
     $("particle-count").textContent = Math.max(
       30,
