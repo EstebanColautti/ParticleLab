@@ -69,6 +69,10 @@ function setTheme(theme, save = true) {
     } catch {}
   const button = $("theme-toggle"),
     light = theme === "light";
+  document.querySelector('meta[name="theme-color"]')?.setAttribute("content", light ? "#f6f0e4" : "#18171c");
+  // El logo es un <img> y no hereda las variables CSS: se cambia de archivo.
+  for (const img of document.querySelectorAll('img[src="logo.svg"], img[src="logo-claro.svg"]'))
+    img.src = light ? "logo-claro.svg" : "logo.svg";
   button.setAttribute("aria-pressed", String(light));
   button.textContent = light ? "◑ Tema oscuro" : "◐ Tema claro";
   document.dispatchEvent(new Event("themechange"));

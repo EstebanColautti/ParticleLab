@@ -56,7 +56,7 @@ En **Prácticas** (menú superior) están las cuatro actividades de cinco condic
 Las minigráficas muestran la forma de cada relación: la hipérbola de Boyle y las rectas por el origen de P–T, P–n y V–T. En Charles, la parte discontinua prolonga la recta hasta 0 K. **Ponte a prueba** tiene seis preguntas; **Comprobar** marca cada respuesta como correcta, incorrecta o sin responder, explica por qué y da el puntaje. **Reiniciar** borra las respuestas. No se guarda nada.
 
 ## Tema claro
-El botón **◐ Tema claro** de la barra superior cambia a fondo claro, útil en proyector. La preferencia se guarda en este navegador y aplica a todas las páginas, incluido el recipiente animado.
+El botón **◐ Tema claro** de la barra superior cambia a un fondo beige claro con acentos violeta, útil en proyector. La preferencia se guarda en este navegador y aplica a todas las páginas, incluido el recipiente animado.
 
 ## Accesibilidad
 Tab recorre controles; Enter/Espacio activa botones y las flechas ajustan deslizadores. El émbolo admite flechas izquierda/derecha y Home/End. Las tablas ofrecen los valores de las gráficas en texto.
