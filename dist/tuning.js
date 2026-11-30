@@ -233,11 +233,23 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
     const available = weatherPresets.filter((_, i) => getScene()?.shape !== "balloon" || i !== 2);
     applyEnvironment(available[Math.floor(Math.random() * available.length)]);
   });
+  // En pantallas anchas el panel no es modal, para ver el efecto en el canvas mientras se ajusta.
+  const docked = () => matchMedia("(min-width: 1100px)").matches;
   opener.addEventListener("click", () => {
     if (isLocked()) showTab("view");
     sync();
-    dialog.showModal();
+    if (dialog.open) return dialog.close();
+    dialog.classList.toggle("docked", docked());
+    if (docked()) {
+      dialog.show();
+      $("close-tuning").focus();
+    } else dialog.showModal();
   });
+  opener.setAttribute("aria-controls", "tuning-dialog");
+  dialog.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && dialog.open && !dialog.matches(":modal")) dialog.close();
+  });
+  dialog.addEventListener("close", () => opener.focus());
   $("close-tuning").addEventListener("click", () => dialog.close());
   $("back-to-object").addEventListener("click", () => dialog.close());
   dialog.addEventListener("click", (e) => {

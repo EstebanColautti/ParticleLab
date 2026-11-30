@@ -58,6 +58,28 @@ function toast(message) {
   toast.timer = setTimeout(() => $("toast").classList.remove("visible"), 2600);
 }
 document.querySelector(`[data-nav="${page}"]`)?.setAttribute("aria-current", "page");
+// Tema claro para proyector; se guarda por navegador y avisa a quien dibuja con los colores del tema.
+function setTheme(theme, save = true) {
+  if (theme === "light") document.documentElement.dataset.theme = "light";
+  else delete document.documentElement.dataset.theme;
+  if (save)
+    try {
+      localStorage.setItem("particlelab-theme", theme);
+    } catch {}
+  const button = $("theme-toggle"),
+    light = theme === "light";
+  button.setAttribute("aria-pressed", String(light));
+  button.textContent = light ? "◑ Tema oscuro" : "◐ Tema claro";
+  document.dispatchEvent(new Event("themechange"));
+}
+const themeButton = document.createElement("button");
+themeButton.id = "theme-toggle";
+themeButton.className = "quiet theme-toggle";
+document.querySelector(".topbar").append(themeButton);
+themeButton.addEventListener("click", () =>
+  setTheme(document.documentElement.dataset.theme === "light" ? "dark" : "light"),
+);
+setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark", false);
 updateCount();
 if (page === "home") initHome();
 if (page === "lab") initLab();
@@ -779,6 +801,17 @@ function initResults() {
     render();
     toast("Serie eliminada. Las demás se conservan.");
   });
+  document.addEventListener("themechange", () => rowsForMode().length && render());
+  // Al imprimir se usa el tema claro para que la gráfica salga legible en papel.
+  let printTheme = null;
+  addEventListener("beforeprint", () => {
+    printTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+    if (printTheme === "dark") setTheme("light", false);
+  });
+  addEventListener("afterprint", () => {
+    if (printTheme === "dark") setTheme("dark", false);
+  });
+  $("print").addEventListener("click", () => print());
   let width = $("chart").clientWidth;
   addEventListener("resize", () => {
     if (Math.abs($("chart").clientWidth - width) < 40) return;

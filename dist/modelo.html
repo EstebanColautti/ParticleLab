@@ -8,6 +8,12 @@
     <title>Aprende · ParticleLab</title>
     <link rel="icon" type="image/svg+xml" href="logo.svg" />
     <link rel="stylesheet" href="style.css" />
+    <script>
+      try {
+        if (localStorage.getItem("particlelab-theme") === "light")
+          document.documentElement.dataset.theme = "light";
+      } catch {}
+    </script>
   </head>
   <body data-page="learn">
     <header class="topbar">
