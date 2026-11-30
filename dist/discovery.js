@@ -2,7 +2,7 @@ import { defaults, pressure, parseValue } from "./model.js";
 export const gases = {
   Air: { name: "Aire", mass: 0.02897, color: "#c6b8e8" },
   He: { name: "Helio", mass: 0.0040026, color: "#e6c7b2" },
-  Ne: { name: "Neón", mass: 0.02018, color: "#c6b8e8" },
+  Ne: { name: "Neón", mass: 0.02018, color: "#e8dca0" },
   Ar: { name: "Argón", mass: 0.03995, color: "#aecfc6" },
   O2: { name: "Oxígeno", mass: 0.031998, color: "#e3b3c8" },
 };

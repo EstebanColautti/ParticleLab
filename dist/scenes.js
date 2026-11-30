@@ -12,7 +12,6 @@ export const scenes = {
     scale: "ARRASTRA EL ÉMBOLO",
     minus: "Empujar",
     plus: "Tirar",
-    step: 0.05,
     explanation: "Al empujar el émbolo, el aire ocupa menos espacio y aumenta la presión.",
     limit:
       "Compresión manual a temperatura constante. Personalizar añade intercambio térmico y una válvula idealizada; no se calcula calentamiento por compresión ni caudal real.",
@@ -29,7 +28,6 @@ export const scenes = {
     capacityMax: 10,
     minus: "Sacar aire",
     plus: "Añadir aire",
-    step: 0.03,
     explanation: "Cada pulsación añade aire. El balón mantiene su tamaño y aumenta la presión interior.",
     limit: "Balón de volumen constante; no se simulan deformación, resistencia ni presión recomendada.",
   },
@@ -45,7 +43,6 @@ export const scenes = {
     capacityMax: 2,
     minus: "Enfriar",
     plus: "Calentar",
-    step: 5,
     explanation: "La botella está cerrada. Al calentar el aire sin darle más espacio, sube la presión.",
     limit:
       "Botella vacía, rígida y sin líquidos. Puedes habilitar intercambio térmico y una válvula idealizada en Personalizar.",
@@ -61,7 +58,6 @@ export const scenes = {
     scale: "PRESIÓN CONSTANTE",
     minus: "Enfriar",
     plus: "Calentar",
-    step: 5,
     explanation: "El globo se adapta a la presión exterior. Más calor o más aire aumentan su volumen.",
     limit:
       "Globo flexible ideal en equilibrio con la presión exterior; no se simulan elasticidad, fugas ni rotura.",
@@ -78,7 +74,6 @@ export const scenes = {
     capacityMax: 8,
     minus: "Enfriar",
     plus: "Calentar",
-    step: 5,
     explanation: "La tapa sella la olla. Al calentar, el aire no puede expandirse y la presión sube.",
     limit:
       "Solo aire seco, sin agua: en una olla real la presión sube sobre todo por el vapor. No se modela la válvula de seguridad; la de Personalizar es idealizada.",
@@ -95,7 +90,6 @@ export const scenes = {
     capacityMax: 25,
     minus: "Enfriar",
     plus: "Calentar",
-    step: 5,
     explanation:
       "La llanta casi no cambia de tamaño. Con el frío, las partículas chocan con menos fuerza y la presión baja.",
     limit:
@@ -113,7 +107,6 @@ export const scenes = {
     scale: "PRESIÓN CONSTANTE",
     minus: "Soltar aire",
     plus: "Soplar",
-    step: 0.01,
     explanation:
       "El globo se adapta a la presión exterior. Cada soplido añade aire y el volumen crece en la misma proporción.",
     limit:
