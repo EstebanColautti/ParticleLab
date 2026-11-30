@@ -4,6 +4,7 @@ export const gases = {
   He: { name: "Helio", mass: 0.0040026, color: "#e6c7b2" },
   Ne: { name: "Neón", mass: 0.02018, color: "#c6b8e8" },
   Ar: { name: "Argón", mass: 0.03995, color: "#aecfc6" },
+  H2O: { name: "Vapor de agua", mass: 0.018015, color: "#b3cbe6" },
 };
 export function rmsSpeed(T, gas = "Ne") {
   parseValue("T", T);

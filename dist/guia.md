@@ -23,7 +23,7 @@ El deslizador y la entrada numérica ofrecen otra forma de ajustar el mismo obje
 ## Temperatura, gases y movimiento
 La temperatura se muestra inicialmente en °C. El botón °C/K cambia la unidad sin cambiar el estado físico; el cálculo siempre usa kelvin. Tablas y CSV conservan T_K.
 
-Puedes comparar aire idealizado, helio, neón y argón. A iguales T, V y n la presión ideal es la misma; la masa cambia la velocidad cuadrática media calculada. Los colores son ilustrativos.
+Puedes comparar aire idealizado, helio, neón, argón y vapor de agua. A iguales T, V y n la presión ideal es la misma; la masa cambia la velocidad cuadrática media calculada. Los colores son ilustrativos. El vapor de agua real se condensaría a temperatura ambiente y cerca de 1 atm; aquí se trata como gas ideal y no hay cambios de estado.
 
 En el teléfono, cuando la presión o el botón de guardar salen de la pantalla, una barra fija abajo los repite junto con la variable que estás cambiando.
 
