@@ -38,10 +38,7 @@
         <div>
           <span class="eyebrow">ECUACIÓN DEL GAS IDEAL</span>
           <div class="big-equation">PV <span>=</span> nRT</div>
-          <p>
-            La presión aumenta con la temperatura y la cantidad de gas.<br />Disminuye cuando hay más volumen
-            disponible.
-          </p>
+          <p>La presión sube con la temperatura y la cantidad de gas, y baja cuando hay más volumen.</p>
         </div>
         <dl>
           <div>
@@ -126,91 +123,31 @@
       </section>
       <section class="reading">
         <details>
-          <summary>Situaciones cotidianas y sus límites</summary>
+          <summary>¿Qué supone un gas ideal?</summary>
           <p>
-            La bomba usa una compresión isotérmica de aire atrapado. El balón mantiene volumen constante al
-            añadir aire. La botella es rígida, vacía y cerrada. El globo se expande a presión constante. Son
-            aproximaciones de gases ideales; no se modelan materiales, fugas, calentamiento por compresión ni
-            roturas.
-          </p>
-          <p>
-            Las presiones mostradas son absolutas, no manométricas. Los valores sirven para explorar el modelo
-            y no son indicaciones de inflado o funcionamiento de objetos reales.
-          </p>
-          <p>
-            El aire se aproxima con masa molar media de 28.97 g/mol.
-            <a
-              href="https://www.nasa.gov/wp-content/uploads/2009/07/288978main_meteorology_guide.pdf"
-              target="_blank"
-              rel="noopener"
-              >NASA · Meteorology: An Educator’s Resource ↗</a
-            >
+            Partículas de volumen despreciable, sin atracción entre ellas y con choques elásticos. La
+            temperatura absoluta mide su energía cinética media. ParticleLab no simula reacciones, cambios de
+            estado ni gases reales.
           </p>
         </details>
         <details>
-          <summary>Personalizar el entorno y el objeto</summary>
+          <summary>¿Qué representan las partículas?</summary>
           <p>
-            Presión exterior, temperatura ambiente, intercambio térmico, apertura de válvula y tiempo simulado
-            se ajustan en Personalizar → Entorno. Los cambios ocurren al pulsar Simular o elegir una situación
-            rápida; no avanzan por el reloj de la animación.
+            Son una ilustración, no moléculas a escala. Se mueven más rápido con √T, aparecen más con n y el
+            ancho del recipiente sigue a V. Rebotan en las paredes pero no chocan entre sí, y la presión no se
+            obtiene de sus impactos: se calcula con PV = nRT.
           </p>
-          <p>
-            Se usa T(t) = Tₐ + (T₀ − Tₐ)e⁻ᵏᵗ, con k en s⁻¹. La válvula rígida usa dn/dt = 0.18a(nₑq − n),
-            donde a es la apertura entre 0 y 1 y nₑq = PₑxtV/(RT). El factor 0.18 s⁻¹ es una elección
-            didáctica, no un caudal calibrado. La composición se mantiene constante. El globo conserva n y
-            ajusta V = nRT/Pₑxt; su válvula está desactivada.
-          </p>
-          <p>
-            Frío de montaña y Tarde al sol son condiciones ilustrativas. No son registros meteorológicos ni
-            predicciones de objetos reales. El modelo omite elasticidad, roturas y trabajo térmico de
-            compresión.
-          </p>
-          <p>
-            <a
-              href="https://openstax.org/books/calculus-volume-2/pages/4-3-separable-equations"
-              target="_blank"
-              rel="noopener"
-              >OpenStax · Ecuaciones separables y enfriamiento de Newton ↗</a
-            >
-          </p>
-        </details>
-        <details>
-          <summary>Mezclas, indicadores y opciones de vista</summary>
-          <p>
-            En Objeto puedes cambiar capacidad, aire por pulsación y pasos de los botones según la situación.
-            La fracción molar x de helio en aire cambia M̄ = (1 − x)Mₐire + xMHe y vᵣₘₛ = √((1 − x)vₐire² +
-            xvHe²). A iguales n, T y V no cambia la presión ideal.
-          </p>
-          <p>
-            Se muestran masa = nM̄, densidad = masa/volumen, presión relativa = P − Pₑxt y energía cinética de
-            traslación = 3nRT/2. Esta última no es toda la energía interna del aire.
-          </p>
-          <p>
-            Vista permite cambiar rapidez de animación, rastro, cantidad ilustrativa de puntos, flechas,
-            rebotes, brillo y unidad de presión. No cambia el estado físico. La lectura principal admite atm,
-            kPa o bar; tabla y CSV conservan atm. Los invariantes solo son constantes cuando las demás
-            condiciones permanecen fijas.
-          </p>
-        </details>
-        <details>
-          <summary>Prácticas para clase</summary>
-          <p><a href="experimentos.html">Abrir las cuatro prácticas guiadas de cinco mediciones →</a></p>
         </details>
         <details>
           <summary>Gases y velocidad de las partículas</summary>
           <p>
-            Helio, neón y argón se representan como gases ideales monoatómicos. A iguales n, T y V tienen la
-            misma presión; su masa molar cambia la velocidad cuadrática media: vᵣₘₛ = √(3RT/M), con R =
-            8.314462618 J·mol⁻¹·K⁻¹ y M en kg/mol.
+            Helio, neón y argón son monoatómicos; el oxígeno y el aire, diatómicos. Todos se tratan como gases
+            ideales: a iguales n, T y V tienen la misma presión. La masa molar solo cambia la velocidad
+            cuadrática media, vᵣₘₛ = √(3RT/M), con R = 8.314462618 J·mol⁻¹·K⁻¹ y M en kg/mol.
           </p>
           <p>
-            El oxígeno (O₂, 31.998 g/mol) es diatómico, pero también se trata como gas ideal; vᵣₘₛ describe su
-            traslación. A iguales n, T y V tiene la misma presión que los demás.
-          </p>
-          <p>
-            Se usan masas molares aproximadas: He 4.0026, Ne 20.180 y Ar 39.95 g/mol. La velocidad mostrada es
-            una predicción 3D en m/s. La animación 2D usa velocidades proporcionales a ella, con escala
-            visual; el rastro sigue una partícula ilustrativa y no mide trayectorias moleculares reales.
+            Masas molares: He 4.0026, Ne 20.180, Ar 39.95, O₂ 31.998 y aire 28.97 g/mol (media). La velocidad
+            mostrada es la predicción 3D en m/s; la animación 2D usa una escala visual.
           </p>
           <p>
             <a
@@ -219,46 +156,64 @@
               rel="noopener"
               >OpenStax · Velocidad cuadrática media ↗</a
             >
-          </p>
-          <p>
+            ·
             <a href="https://ciaaw.org/abridged-atomic-weights.htm" target="_blank" rel="noopener"
-              >CIAAW · Pesos atómicos abreviados ↗</a
+              >CIAAW · Pesos atómicos ↗</a
+            >
+            ·
+            <a
+              href="https://www.nasa.gov/wp-content/uploads/2009/07/288978main_meteorology_guide.pdf"
+              target="_blank"
+              rel="noopener"
+              >NASA · Masa molar del aire ↗</a
             >
           </p>
         </details>
         <details>
-          <summary>¿Qué representan las partículas?</summary>
+          <summary>Situaciones cotidianas y sus límites</summary>
           <p>
-            Los puntos ilustran un gas en movimiento. Su velocidad aumenta proporcionalmente a √T; su cantidad
-            visual crece con los moles, y el ancho del recipiente cambia con el volumen.
+            La bomba comprime aire a temperatura constante; el balón recibe aire sin cambiar de volumen; la
+            botella es rígida y cerrada; el globo se expande a presión constante. No se modelan materiales,
+            fugas, roturas ni calentamiento por compresión.
           </p>
           <p>
-            No son moléculas individuales a escala. Los puntos rebotan en las paredes y no chocan entre sí. La
-            presión se calcula con la ecuación; no se obtiene contando sus impactos.
-          </p>
-        </details>
-        <details>
-          <summary>¿Qué supone un gas ideal?</summary>
-          <p>
-            La teoría cinético-molecular supone partículas de volumen propio despreciable, sin fuerzas de
-            atracción entre ellas y con colisiones elásticas. La temperatura absoluta se relaciona con su
-            energía cinética media.
-          </p>
-          <p>La visualización 2D es didáctica. No simula reacciones, cambios de estado ni gases reales.</p>
-        </details>
-        <details>
-          <summary>¿Qué puedo concluir de los experimentos?</summary>
-          <p>
-            Con dos variables constantes puedes explorar PV, P/T y P/n. Sus valores se mantienen constantes en
-            sus respectivos experimentos.
-          </p>
-          <p>
-            Los datos son predicciones del modelo. Su coherencia permite revisar el software, pero no valida
-            el comportamiento de gases reales ni demuestra mejoras de aprendizaje.
+            Las presiones son absolutas, no manométricas, y no sirven como guía para inflar objetos reales.
           </p>
         </details>
         <details>
-          <summary>Fuentes y material para presentar el proyecto</summary>
+          <summary>Ecuaciones de Personalizar</summary>
+          <p>
+            Intercambio térmico: T(t) = Tₐ + (T₀ − Tₐ)e⁻ᵏᵗ, con k en s⁻¹. Válvula de un recipiente rígido:
+            dn/dt = 0.18a(nₑq − n), con apertura a entre 0 y 1 y nₑq = PₑxtV/(RT); el factor 0.18 s⁻¹ es
+            didáctico, no un caudal medido. El globo conserva n y ajusta V = nRT/Pₑxt.
+          </p>
+          <p>
+            Con fracción molar x de helio en aire: M̄ = (1 − x)Mₐire + xMHe y vᵣₘₛ = √((1 − x)vₐire² + xvHe²).
+            Los indicadores usan masa = nM̄, densidad = masa/V, presión relativa = P − Pₑxt y energía de
+            traslación = 3nRT/2.
+          </p>
+          <p>
+            Los cambios ocurren al pulsar Simular, no con el reloj de la animación. Las condiciones de montaña
+            y sol son ilustrativas. Las opciones de Vista no cambian el estado físico.
+          </p>
+          <p>
+            <a
+              href="https://openstax.org/books/calculus-volume-2/pages/4-3-separable-equations"
+              target="_blank"
+              rel="noopener"
+              >OpenStax · Enfriamiento de Newton ↗</a
+            >
+          </p>
+        </details>
+        <details>
+          <summary>¿Qué puedo concluir de las prácticas?</summary>
+          <p>
+            Con dos variables fijas, PV, P/T, P/n o V/T se mantienen constantes. Los datos son predicciones
+            del modelo: su coherencia comprueba el software, no el comportamiento de gases reales.
+          </p>
+        </details>
+        <details>
+          <summary>Fuentes y material</summary>
           <p>
             <a
               href="https://openstax.org/books/chemistry-2e/pages/9-2-relating-pressure-volume-amount-and-temperature-the-ideal-gas-law"
@@ -266,8 +221,7 @@
               rel="noopener"
               >OpenStax · Leyes de los gases ↗</a
             >
-          </p>
-          <p>
+            ·
             <a
               href="https://openstax.org/books/chemistry/pages/9-5-the-kinetic-molecular-theory"
               target="_blank"
@@ -290,7 +244,7 @@
       </section>
       <section class="panel quiz" aria-labelledby="quiz-title">
         <h2 id="quiz-title">Ponte a prueba</h2>
-        <p>Seis preguntas rápidas. Elige una respuesta en cada una y pulsa Comprobar.</p>
+        <p>Seis preguntas rápidas.</p>
         <form id="quiz" novalidate></form>
       </section>
     </main>
