@@ -9,6 +9,9 @@ La portada explica el propósito y ofrece tres caminos: situaciones cotidianas, 
 | Inflar un balón | Pulsa Añadir aire o Sacar aire | Volumen y temperatura |
 | Botella al sol | Pulsa Calentar o Enfriar | Volumen y cantidad de aire |
 | Globo que se calienta | Cambia la temperatura y observa cómo crece | Presión y cantidad de aire |
+| Olla a presión | Pulsa Calentar o Enfriar, de 20 a 120 °C | Volumen y cantidad de aire |
+| Llanta en un día frío | Pulsa Enfriar o Calentar, de −40 a 40 °C | Volumen y cantidad de aire |
+| Soplar un globo | Pulsa Soplar o Soltar aire | Presión y temperatura |
 
 También puedes usar el deslizador o escribir el valor. Las demás variables se muestran pero no se editan. **Sobre esta situación** explica las simplificaciones. La presión es absoluta y calculada con el gas ideal, no una lectura de manómetro.
 
@@ -32,9 +35,9 @@ En el teléfono el menú se desliza hacia los lados y el botón de tema queda ju
 El número de puntos crece con n, pero es ilustrativo: no es el número de moléculas ni proporcional a él.
 
 ## Comparar y guardar
-Cada situación empieza con una referencia. Puedes actualizarla con **Comparar con este estado** y quitarla con ×. El panel compara presiones; en el globo compara volúmenes, porque la presión permanece constante.
+Cada situación empieza con una referencia. Puedes actualizarla con **Comparar con este estado** y quitarla con ×. El panel compara presiones; en los globos compara volúmenes, porque la presión permanece constante.
 
-**Guardar este momento** registra el estado. **Ver mis resultados** abre su serie; si está vacía, abre la última con datos. El selector muestra cuántos registros tiene cada serie. La gráfica del globo es V frente a T; las demás muestran P frente a la variable que cambió. En exploración libre, si los registros cambian más de una variable, la gráfica lo advierte. Debajo de la gráfica aparece el promedio de la cantidad constante (PV, P/T, P/n o V/T), su variación entre registros y el valor que predice el modelo. La línea discontinua es la curva del modelo. En las series que cambian el volumen, **Ver P vs. 1/V** muestra la relación como una recta. **↓ PNG** y **↓ SVG** descargan la gráfica.
+**Guardar este momento** registra el estado. **Ver mis resultados** abre su serie; si está vacía, abre la última con datos. El selector muestra cuántos registros tiene cada serie. Los globos grafican V: frente a T el que se calienta y frente a n el que se sopla. Las demás muestran P frente a la variable que cambió. En exploración libre, si los registros cambian más de una variable, la gráfica lo advierte. Debajo de la gráfica aparece el promedio de la cantidad constante (PV, P/T, P/n, V/T o V/n), su variación entre registros y el valor que predice el modelo. La línea discontinua es la curva del modelo. En las series que cambian el volumen, **Ver P vs. 1/V** muestra la relación como una recta. **↓ PNG** y **↓ SVG** descargan la gráfica.
 
 En pantalla, presiones y comparaciones usan cuatro cifras significativas. Tablas y CSV conservan la precisión completa.
 

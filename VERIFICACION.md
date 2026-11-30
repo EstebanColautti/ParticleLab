@@ -78,3 +78,12 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - A 375 px la cabecera mide 92 px (antes 230 px): logo y tema en una fila, menú deslizable debajo con la página actual centrada y un desvanecido que desaparece al llegar al final.
 - La tabla de Resultados, que se desliza en móvil, recibe foco con teclado.
 - axe-core sin violaciones en las seis páginas, ambos temas, a 375 y 1366 px; sin desbordamiento horizontal.
+
+## Más situaciones y halos en tema claro
+- Tres situaciones nuevas. Olla a presión: de 20 a 120 °C, V = 4 L, P sube de 1.000 a 1.341 atm (a 70 °C, 1.171 atm), con fuego que crece con la temperatura. Llanta en un día frío: V = 20 L, a −20 °C P = 0.8636 atm. Soplar un globo: n de 0.04 a 0.2 mol a P = 1 atm; con cuatro registros V/n = 24.06 L/mol, igual a RT/P, y Resultados grafica V frente a n.
+- Las situaciones declaran su comportamiento (`kind`: émbolo, rígido o flexible) aparte del dibujo; Personalizar, Resultados y el entorno usan ese campo. Pruebas nuevas para las tres situaciones y para V/n.
+- Situaciones muestra siete tarjetas; la última ocupa todo el ancho.
+- Tema claro: halos violeta en partículas (tonos más luminosos que el núcleo), paredes del recipiente, botones principales, menú y pestañas activas, cifra de presión, logo, íconos y paneles. El tema oscuro no cambia; al imprimir no hay halos.
+- El menú ya no se parte en dos líneas entre 701 y 1100 px con el botón "Tema oscuro".
+- Contador de Resultados en tema claro oscurecido a #46307f (5.4:1).
+- axe-core sin violaciones en las seis páginas y las tres situaciones nuevas, en ambos temas, a 375, 1024 y 1366 px; sin desbordamiento horizontal.

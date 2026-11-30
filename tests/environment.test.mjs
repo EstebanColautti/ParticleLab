@@ -40,7 +40,7 @@ test("El globo responde a presión exterior y mantiene el equilibrio al calentar
   const out = advanceEnvironment(
     s,
     { ...controlDefaults, outsideP: 0.75, ambientC: 45, duration: 20 },
-    "balloon",
+    "flexible",
   ).state;
   near(pressure(out), 0.75);
   near(out.n, s.n);

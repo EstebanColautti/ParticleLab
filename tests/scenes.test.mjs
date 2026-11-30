@@ -38,5 +38,24 @@ test("Las situaciones empiezan cerca de una atmósfera y se guardan con identida
     assert.equal(row.scene, id);
     assert.equal(row.gas, "Air");
   }
-  assert.equal(s.records.length, 4);
+  assert.equal(s.records.length, Object.keys(scenes).length);
+});
+test("Olla y llanta conservan el volumen; el globo soplado crece en proporción a n", () => {
+  const pot = scenes.pot,
+    hot = setSceneValue(pot, pot.start, 393.15);
+  near(hot.V, pot.start.V);
+  near(pressure(hot) / pressure(pot.start), 393.15 / 293.15);
+  const tire = scenes.tire,
+    cold = setSceneValue(tire, tire.start, 253.15);
+  near(cold.V, tire.start.V);
+  assert.ok(pressure(cold) < pressure(tire.start));
+  const g = scenes.inflate,
+    full = setSceneValue(g, g.start, 2 * g.start.n);
+  near(pressure(full), pressure(g.start));
+  near(full.V, 2 * g.start.V);
+  near(full.T, g.start.T);
+  for (const scene of Object.values(scenes)) {
+    assert.ok(["piston", "rigid", "flexible"].includes(scene.kind));
+    assert.ok(scene.start[scene.axis] >= scene.range[0] && scene.start[scene.axis] <= scene.range[1]);
+  }
 });

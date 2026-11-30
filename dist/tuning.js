@@ -106,8 +106,9 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
       `${pressureDisplay(pressure(session.state), cfg.pressureUnit).toFixed(cfg.pressureUnit === "kPa" ? 1 : 3)} ${cfg.pressureUnit}`;
     $("tune-temperature").textContent = `${(session.state.T - 273.15).toFixed(1)} °C`;
     $("tune-volume").textContent = `${Number(session.state.V.toFixed(3))} L`;
-    $("capacity-field").hidden = !scene || !["ball", "bottle"].includes(scene.shape);
-    $("air-field").hidden = scene?.shape !== "balloon";
+    $("capacity-field").hidden = scene?.kind !== "rigid";
+    // Si la situación ya cambia n, el control principal basta.
+    $("air-field").hidden = scene?.kind !== "flexible" || scene.axis === "n";
     for (const input of dialog.querySelectorAll("[data-tune]")) {
       const key = input.dataset.tune,
         stateKey = input.dataset.state,
@@ -117,9 +118,9 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
       if (document.activeElement !== input) input.value = Number(value.toFixed(5));
       input.disabled =
         (group !== "panel-view" && locked) ||
-        (key === "valve" && scene?.shape === "balloon") ||
+        (key === "valve" && scene?.kind === "flexible") ||
         (key === "helium" && session.gas !== "Air");
-      if (key === "capacity") input.max = scene?.shape === "bottle" ? 2 : 10;
+      if (key === "capacity" && scene?.capacityMax) input.max = scene.capacityMax;
       const progress =
         ((Number(input.value) - Number(input.min)) / (Number(input.max) - Number(input.min))) * 100;
       input.style.setProperty("--range-progress", `${Math.max(0, Math.min(100, progress))}%`);
@@ -132,7 +133,7 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
           : key === "temperatureStep"
             ? !!scene && scene.axis !== "T"
             : key === "pistonStep"
-              ? !!scene && scene.shape !== "pump"
+              ? !!scene && scene.kind !== "piston"
               : false;
     }
     dialog
@@ -153,7 +154,7 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
     dialog
       .querySelectorAll("[data-weather]")
       .forEach(
-        (b) => (b.disabled = locked || (scene?.shape === "balloon" && Number(b.dataset.weather) === 2)),
+        (b) => (b.disabled = locked || (scene?.kind === "flexible" && Number(b.dataset.weather) === 2)),
       );
   }
   for (const input of dialog.querySelectorAll("[data-tune]"))
@@ -179,11 +180,11 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
         sibling.removeAttribute("aria-invalid");
       if (input.dataset.state) {
         session.state = { ...session.state, [input.dataset.state]: value };
-        if (getScene()?.shape === "balloon")
+        if (getScene()?.kind === "flexible")
           session.state = balloonAtPressure(session.state, session.controls.outsideP);
       } else {
         session.controls[key] = ["valve", "helium"].includes(key) ? value / 100 : value;
-        if (key === "outsideP" && getScene()?.shape === "balloon")
+        if (key === "outsideP" && getScene()?.kind === "flexible")
           session.state = balloonAtPressure(session.state, value);
       }
       onChange(true);
@@ -205,7 +206,7 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
     if (isLocked() || invalid.size) return;
     const before = { ...session.state };
     if (preset) session.controls = normalizeControls({ ...session.controls, ...preset.controls });
-    const result = advanceEnvironment(before, session.controls, getScene()?.shape);
+    const result = advanceEnvironment(before, session.controls, getScene()?.kind);
     session.state = result.state;
     session.reference = { ...before };
     field.burst = 1;
@@ -230,7 +231,7 @@ export function initTuning({ session, field, onChange, isLocked, getScene, notif
     active === "environment" ? applyEnvironment() : dialog.close(),
   );
   $("surprise-environment").addEventListener("click", () => {
-    const available = weatherPresets.filter((_, i) => getScene()?.shape !== "balloon" || i !== 2);
+    const available = weatherPresets.filter((_, i) => getScene()?.kind !== "flexible" || i !== 2);
     applyEnvironment(available[Math.floor(Math.random() * available.length)]);
   });
   // En pantallas anchas el panel no es modal, para ver el efecto en el canvas mientras se ajusta.

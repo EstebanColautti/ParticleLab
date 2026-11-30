@@ -79,7 +79,7 @@ export function balloonAtPressure(state, outsideP = 1) {
   parseValue("V", V);
   return { ...state, V };
 }
-export function advanceEnvironment(state, controls, shape = "chamber") {
+export function advanceEnvironment(state, controls, kind = "chamber") {
   const cfg = normalizeControls(controls),
     next = { ...state },
     steps = Math.ceil(cfg.duration / 0.1),
@@ -96,11 +96,11 @@ export function advanceEnvironment(state, controls, shape = "chamber") {
       "T",
       cfg.ambientC + 273.15 + (next.T - cfg.ambientC - 273.15) * Math.exp(-cfg.thermalRate * dt),
     );
-    if (shape !== "balloon" && cfg.valve > 0) {
+    if (kind !== "flexible" && cfg.valve > 0) {
       const target = (cfg.outsideP * next.V) / (R * next.T);
       next.n = bounded("n", target + (next.n - target) * Math.exp(-0.18 * cfg.valve * dt));
     }
-    if (shape === "balloon") next.V = bounded("V", (next.n * R * next.T) / cfg.outsideP);
+    if (kind === "flexible") next.V = bounded("V", (next.n * R * next.T) / cfg.outsideP);
   }
   for (const k of Object.keys(limits)) parseValue(k, next[k]);
   return { state: next, limited, elapsed: cfg.duration };
