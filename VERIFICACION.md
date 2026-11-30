@@ -71,3 +71,10 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - Animaciones de entrada de páginas, tarjetas y paneles, menús, Personalizar, acordeones, explicaciones de la autoevaluación, pulso de la presión y del contador de Resultados, curvas de Aprende dibujadas al entrar en pantalla y fundido al cambiar de tema. Con movimiento reducido se desactivan; al imprimir, las curvas se muestran completas.
 - Barra de desplazamiento con los colores del tema.
 - axe-core sin violaciones en las seis páginas y ambos temas, medido al terminar las animaciones.
+
+## Distribución
+- Cabecera, títulos y márgenes más compactos. A 1366×768, Guardar este momento queda a 694 px (antes 888 px, fuera de la pantalla): está arriba de la explicación del cambio y el panel de controles se queda fijo al desplazarse en escritorio.
+- Acciones del simulador agrupadas: Personalizar y Retos a la izquierda, Comparar a la derecha.
+- A 375 px la cabecera mide 92 px (antes 230 px): logo y tema en una fila, menú deslizable debajo con la página actual centrada y un desvanecido que desaparece al llegar al final.
+- La tabla de Resultados, que se desliza en móvil, recibe foco con teclado.
+- axe-core sin violaciones en las seis páginas, ambos temas, a 375 y 1366 px; sin desbordamiento horizontal.

@@ -70,6 +70,18 @@ function toast(message) {
   toast.timer = setTimeout(() => $("toast").classList.remove("visible"), 2600);
 }
 document.querySelector(`[data-nav="${page}"]`)?.setAttribute("aria-current", "page");
+// En móvil la navegación se desliza: deja visible la página actual.
+const current = document.querySelector("nav [aria-current]"),
+  navBar = current?.parentElement;
+if (navBar && navBar.scrollWidth > navBar.clientWidth)
+  navBar.scrollLeft +=
+    current.getBoundingClientRect().left -
+    navBar.getBoundingClientRect().left -
+    (navBar.clientWidth - current.offsetWidth) / 2;
+const navEnd = () =>
+  navBar?.classList.toggle("at-end", navBar.scrollLeft + navBar.clientWidth >= navBar.scrollWidth - 2);
+navBar?.addEventListener("scroll", navEnd, { passive: true });
+navEnd();
 // Tema claro para proyector; se guarda por navegador y avisa a quien dibuja con los colores del tema.
 function setTheme(theme, save = true) {
   if (save) {
