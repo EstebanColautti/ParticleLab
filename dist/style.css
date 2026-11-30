@@ -1043,6 +1043,133 @@ dd {
 .reading a {
   color: var(--mint);
 }
+.laws {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 22px;
+}
+@media (max-width: 950px) {
+  .laws {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 560px) {
+  .laws {
+    gap: 10px;
+  }
+  .law {
+    padding: 10px;
+  }
+  .quiz {
+    padding: 20px;
+  }
+}
+.laws h2,
+.quiz h2 {
+  grid-column: 1 / -1;
+  font-size: 22px;
+}
+.law {
+  margin: 0;
+  padding: 16px 16px 14px;
+}
+.law svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.law-axis {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.2;
+}
+.law-curve,
+.law-extra {
+  fill: none;
+  stroke: var(--mint);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+}
+.law-extra {
+  stroke-width: 1.5;
+  stroke-dasharray: 4 4;
+}
+.law-label {
+  fill: var(--muted);
+  font:
+    14px "Lora",
+    Georgia,
+    serif;
+}
+.law figcaption {
+  font-size: 13px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.law figcaption strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 600;
+}
+.quiz {
+  margin-top: 22px;
+  padding: 28px;
+}
+.quiz > p {
+  color: var(--muted);
+  font-size: 14px;
+  margin: 8px 0 18px;
+}
+.quiz fieldset {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 0;
+  padding: 18px 0;
+}
+.quiz legend {
+  float: left;
+  width: 100%;
+  font-size: 15px;
+  line-height: 1.5;
+  margin-bottom: 10px;
+}
+.quiz label {
+  clear: left;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 14px;
+  padding: 6px 0;
+  cursor: pointer;
+}
+.quiz input {
+  accent-color: var(--mint);
+  margin-top: 4px;
+}
+.quiz-why {
+  font-size: 13px;
+  margin: 8px 0 0;
+  color: var(--muted);
+}
+.quiz-why[data-correct="true"] strong {
+  color: var(--gas-ar);
+}
+.quiz-why[data-correct="false"] strong {
+  color: var(--t-e5bfd0);
+}
+.quiz-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+}
+#quiz-score {
+  font-size: 14px;
+  margin: 0;
+}
 .downloads {
   display: flex;
   flex-wrap: wrap;

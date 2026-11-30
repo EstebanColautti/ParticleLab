@@ -28,6 +28,7 @@ import { initTuning } from "./tuning.js";
 import { enhanceSelects } from "./themed-select.js";
 import { sig, niceTicks, yTicks } from "./format.js";
 import { invariantFor, isStable, summarize, theoryAt } from "./analysis.js";
+import { questions, grade } from "./quiz.js";
 const $ = (id) => document.getElementById(id),
   page = document.body.dataset.page;
 // localStorage conserva los datos al cerrar la pestaña; si no está disponible, se usa sessionStorage.
@@ -84,6 +85,60 @@ updateCount();
 if (page === "home") initHome();
 if (page === "lab") initLab();
 if (page === "results") initResults();
+if (page === "learn") initLearn();
+
+function initLearn() {
+  const form = $("quiz");
+  const el = (tag, props = {}) => Object.assign(document.createElement(tag), props);
+  for (const q of questions) {
+    const fieldset = el("fieldset");
+    fieldset.append(el("legend", { textContent: q.prompt }));
+    q.options.forEach((option, i) => {
+      const label = el("label"),
+        input = el("input", { type: "radio", name: q.id, value: String(i) });
+      label.append(input, option);
+      fieldset.append(label);
+    });
+    const why = el("p", { className: "quiz-why", id: `why-${q.id}`, hidden: true });
+    fieldset.setAttribute("aria-describedby", why.id);
+    fieldset.append(why);
+    form.append(fieldset);
+  }
+  const actions = el("div", { className: "quiz-actions" }),
+    check = el("button", { type: "submit", className: "primary", textContent: "Comprobar" }),
+    reset = el("button", { type: "reset", className: "outline", textContent: "Reiniciar" }),
+    score = el("p", { id: "quiz-score" });
+  score.setAttribute("role", "status");
+  actions.append(check, reset, score);
+  form.append(actions);
+  form.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const answers = {};
+    for (const q of questions) {
+      const chosen = form.elements[q.id].value;
+      if (chosen !== "") answers[q.id] = Number(chosen);
+    }
+    const result = grade(answers);
+    for (const r of result.results) {
+      const q = questions.find((item) => item.id === r.id),
+        why = $(`why-${r.id}`),
+        answered = r.id in answers;
+      why.hidden = false;
+      why.dataset.correct = String(r.correct);
+      why.replaceChildren(
+        el("strong", {
+          textContent: r.correct ? "Correcto. " : answered ? "Incorrecto. " : "Sin responder. ",
+        }),
+        r.correct ? q.why : `Respuesta: ${q.options[q.answer]}. ${q.why}`,
+      );
+    }
+    score.textContent = `${result.correct} de ${result.total} correctas.`;
+  });
+  form.addEventListener("reset", () => {
+    for (const q of questions) $(`why-${q.id}`).hidden = true;
+    score.textContent = "";
+  });
+}
 
 function initHome() {
   // Animación decorativa: un recipiente lleno con condiciones fijas.

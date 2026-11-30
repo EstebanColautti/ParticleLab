@@ -18,7 +18,7 @@ El deslizador y la entrada numérica ofrecen otra forma de ajustar el mismo obje
 - **Situaciones:** elegir otro contexto o explorar sin escenario.
 - **Prácticas:** las cuatro prácticas guiadas (Boyle, presión y temperatura, cantidad de gas y Charles).
 - **Resultados:** consultar cada serie, comparar con el modelo, descargar la gráfica o los datos, o borrar una serie.
-- **Aprende:** fundamentos, límites, fuentes y prácticas para clase.
+- **Aprende:** la ecuación, cuatro minigráficas (Boyle, presión–temperatura, presión–cantidad y Charles), fundamentos, límites, fuentes y una autoevaluación de seis preguntas.
 
 ## Temperatura, gases y movimiento
 La temperatura se muestra inicialmente en °C. El botón °C/K cambia la unidad sin cambiar el estado físico; el cálculo siempre usa kelvin. Tablas y CSV conservan T_K.
@@ -38,6 +38,8 @@ Cada situación empieza con una referencia. Puedes actualizarla con **Comparar c
 
 En pantalla, presiones y comparaciones usan cuatro cifras significativas. Tablas y CSV conservan la precisión completa.
 
+**⎙ Imprimir** prepara la página en tema claro, sin menú ni botones, con la gráfica, el resumen y la tabla de la serie.
+
 **Exportar todo a CSV** descarga todos los registros: experimento, T_K, V_L, n_mol, P_atm, gas, v_rms_m_s y situacion, además de fracción de helio, presión exterior, temperatura ambiente, apertura de válvula, intercambio térmico y duración. Se usa coma separadora y punto decimal. **Borrar esta serie** pide confirmación y conserva las demás.
 
 Los datos y preferencias se guardan en este navegador (localStorage) y siguen ahí al cerrar la pestaña. Para entregarlos o pasarlos a otro equipo, exporta el CSV; **Importar CSV** vuelve a cargar un archivo exportado sin duplicar registros. Si el navegador borra los datos del sitio, se pierden, así que conviene exportar al terminar.
@@ -49,6 +51,12 @@ En Situaciones, elige **Explorar sin escenario** para editar una variable a la v
 
 ## Prácticas para clase
 En **Prácticas** (menú superior) están las cuatro actividades de cinco condiciones: Boyle, presión–temperatura, cantidad de gas y Charles. Parten de 25 °C, 10 L y 0.40 mol, cerca de 1 atm. En Charles la presión queda fija en 1 atm y el volumen se ajusta solo. Guardar y continuar prepara el siguiente paso. Actualizar un paso sustituye su dato sin duplicarlo.
+
+## Aprende y autoevaluación
+Las minigráficas muestran la forma de cada relación: la hipérbola de Boyle y las rectas por el origen de P–T, P–n y V–T. En Charles, la parte discontinua prolonga la recta hasta 0 K. **Ponte a prueba** tiene seis preguntas; **Comprobar** marca cada respuesta como correcta, incorrecta o sin responder, explica por qué y da el puntaje. **Reiniciar** borra las respuestas. No se guarda nada.
+
+## Tema claro
+El botón **◐ Tema claro** de la barra superior cambia a fondo claro, útil en proyector. La preferencia se guarda en este navegador y aplica a todas las páginas, incluido el recipiente animado.
 
 ## Accesibilidad
 Tab recorre controles; Enter/Espacio activa botones y las flechas ajustan deslizadores. El émbolo admite flechas izquierda/derecha y Home/End. Las tablas ofrecen los valores de las gráficas en texto.
@@ -69,7 +77,7 @@ npm test
 No se usan bibliotecas JavaScript externas. La fuente Lora (SIL OFL 1.1) va incluida en `dist/fonts/`, así que el sitio no necesita internet; tiene respaldo serif del sistema. El logo es SVG vectorial sin letras: partículas en una cámara con pared móvil.
 
 ## Personalizar
-El botón abre un panel con tres pestañas; los menús, tarjetas y controles mantienen el tema oscuro y lavanda.
+El botón abre un panel con tres pestañas. En pantallas de 1100 px o más se abre al lado del recipiente, sin oscurecerlo, para ver el efecto en vivo; en pantallas más pequeñas se abre encima.
 
 - **Entorno:** presión exterior, temperatura ambiente, intercambio térmico, válvula y segundos simulados. Pulsa Simular para avanzar el intervalo. Las tarjetas de montaña, sol y válvula aplican condiciones ilustrativas; Sorpréndeme elige una.
 - **Objeto:** capacidad, cantidad de aire del globo, aire por pulsación, pasos de temperatura o émbolo, y proporción molar de helio en aire. Solo aparecen los controles útiles para el objeto. Los ajustes se aplican al momento.
