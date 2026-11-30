@@ -945,12 +945,15 @@ function initResults() {
   });
   // Al imprimir se usa el tema claro para que la gráfica salga legible en papel.
   let printTheme = null;
+  // Chrome puede repetir beforeprint antes de afterprint; solo cuenta el primero.
   addEventListener("beforeprint", () => {
+    if (printTheme) return;
     printTheme = document.documentElement.dataset.theme === "light" ? "light" : "dark";
     if (printTheme === "dark") setTheme("light", false);
   });
   addEventListener("afterprint", () => {
     if (printTheme === "dark") setTheme("dark", false);
+    printTheme = null;
   });
   $("print").addEventListener("click", () => print());
   let width = $("chart").clientWidth;

@@ -1824,7 +1824,7 @@ dialog.tuning-drawer {
   font-size: 12px;
   color: var(--muted);
 }
-footer.tuning-footer {
+.tuning-footer {
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1834,6 +1834,8 @@ footer.tuning-footer {
   border-top: 1px solid var(--t-51405e);
   background: var(--t-211b29);
   flex-shrink: 0;
+  color: var(--t-a99ab6);
+  font-size: 12px;
 }
 .tuning-footer .primary {
   width: 100%;
@@ -2870,7 +2872,7 @@ details[open] > :not(summary) {
   .lab-actions > #pin-reference {
     margin-left: auto;
   }
-  footer.tuning-footer {
+  .tuning-footer {
     padding: 13px 18px 15px;
   }
 

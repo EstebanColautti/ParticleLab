@@ -112,3 +112,10 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 ## CSS consolidado
 - `style.css` pasa de 3074 a 2939 líneas: un solo bloque por consulta de medios (antes había 10 de `max-width: 700px`) y 38 reglas con selector repetido unidas en una. Se quitaron cuatro declaraciones que otras reglas ya anulaban.
 - Comprobado con los estilos calculados de cada elemento y pseudoelemento en 132 vistas (seis páginas y cuatro estados del simulador, ambos temas, 375 a 1600 px, impresión de Resultados, con y sin movimiento reducido, Personalizar abierto): sin diferencias. No cubre estados `:hover` y `:focus`, pero ninguna regla unida los usa.
+
+## Segunda pasada de calidad
+- Recorrido completo con Playwright a 320 y 1366 px: siete situaciones, práctica de Boyle, Resultados, exportar, borrar e importar CSV, PNG y SVG, un reto, la autoevaluación, tema persistente, sin desbordamiento, foco visible, sin errores de consola ni peticiones externas.
+- html-validate: solo avisos de estilo (botones sin `type`, encabezados que llena el JS).
+- axe-core en los diálogos (retos, Personalizar en sus tres pestañas, borrar serie), ambos temas, a 375 y 1366 px: sin violaciones. Antes, con Personalizar acoplado, su cabecera y su pie contaban como un segundo banner y un segundo pie de página.
+- En móvil el pie de Personalizar ya no hereda el relleno inferior de 90 px del pie del simulador.
+- Imprimir Resultados en tema oscuro vuelve al oscuro aunque Chrome repita `beforeprint`.
