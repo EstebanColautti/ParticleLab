@@ -63,3 +63,5 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - Acento del tema claro aclarado a #5e44a0: contraste 6.8:1 sobre el fondo y 5.2:1 con el texto de los botones principales. axe-core no reporta violaciones en las seis páginas en tema claro.
 - PNG y SVG de la gráfica incrustan Lora como data URL; el PNG rasterizado difiere del dibujado sin la fuente, así que ya no cae en la serif del sistema.
 - Workflows actualizados a versiones de las acciones que usan Node 24.
+- Tema claro en beige: los neutros pasan de lavanda a beige en OKLCH conservando su luminosidad; las selecciones mantienen un lavanda suave y el acento violeta, complementario del beige. Helio en terracota y argón en verde azulado. axe-core no reporta violaciones en las seis páginas en ambos temas.
+- El logo tiene una versión para el tema claro (`logo-claro.svg`) que se aplica en cabecera, portada, pie y Personalizar; la barra del navegador móvil usa el color de fondo de cada tema.
