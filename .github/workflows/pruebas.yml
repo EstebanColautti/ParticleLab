@@ -14,3 +14,4 @@ jobs:
         with:
           node-version: 22
       - run: npm test
+      - run: npx --yes prettier@3 --check "dist/*.{js,css,html}" "tests/*.mjs" "muestras/*.mjs"

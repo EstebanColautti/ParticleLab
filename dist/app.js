@@ -227,7 +227,7 @@ function initLab() {
   const field = new ParticleField($("particles"), () => session.state);
   field.paused = session.paused;
   field.reduced = session.reduced || media.matches;
-  field.gas = gases[session.gas] ? session.gas : "Ne";
+  field.gas = gases[session.gas] ? session.gas : "Air";
   field.trace = session.trace;
   session.gas = field.gas;
   session.solved = Array.isArray(session.solved)

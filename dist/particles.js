@@ -10,7 +10,7 @@ export class ParticleField {
     this.paused = false;
     this.reduced = false;
     this.last = 0;
-    this.gas = "Ne";
+    this.gas = "Air";
     this.trace = false;
     this.trail = [];
     this.lastVolume = null;

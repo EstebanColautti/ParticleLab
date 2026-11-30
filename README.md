@@ -20,7 +20,7 @@ Abre http://localhost:8765. No funciona abriendo los HTML con `file://`, porque 
 npm test
 ```
 
-Requiere Node.js y no tiene dependencias.
+Requiere Node.js y no tiene dependencias. El formato se revisa con `npx prettier@3 --check "dist/*.{js,css,html}" "tests/*.mjs" "muestras/*.mjs"`; el CI corre ambas cosas.
 
 ## Estructura
 
