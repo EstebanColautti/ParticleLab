@@ -1,9 +1,9 @@
 # Verificación de ParticleLab
 
-20 de octubre de 2026.
+Iniciada el 20 de octubre de 2026; actualizada el 29 de noviembre de 2026. Las secciones siguen el orden en que se hicieron los cambios.
 
 ## Automatización
-26 grupos aprobados: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas; serie inicial y variable de la gráfica en Resultados; formato de cifras y marcas de eje; resumen de series y curva del modelo; práctica de Charles; importación de CSV sin duplicados; autoevaluación de Aprende. Sintaxis de los módulos revisada con Node.js.
+30 pruebas aprobadas: estado inicial y proporcionalidades; entradas inválidas; partículas acotadas; invariantes de prácticas; CSV; velocidad según masa y temperatura; retos; comparación; bomba y balón; botella y globo; identidad de situaciones; avance de prácticas; reanudación; persistencia y sesiones corruptas; serie inicial y variable de la gráfica en Resultados; formato de cifras y marcas de eje; resumen de series y curva del modelo; práctica de Charles; importación de CSV sin duplicados; autoevaluación de Aprende; olla, llanta y globo soplado; intervalos de las situaciones con Personalizar; escala del globo; referencia corrupta; validación de situaciones, gases y números al importar. Sintaxis de los módulos revisada con Node.js.
 
 ## Comprobaciones en navegador
 - Portada independiente sin campos, Canvas ni tablas; entrada a Situaciones y al simulador.
@@ -103,3 +103,8 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - En pausa la animación no redibuja: 0 dibujos en 4 s; un cambio de estado provoca uno.
 - Etiqueta del recipiente a 12 px. La página de prácticas se titula "Prácticas". Cada página tiene su propia descripción.
 - axe-core sin violaciones en siete vistas, ambos temas, a 375 y 1366 px.
+
+## Documentación y CI
+- Capturas de `docs/capturas/` rehechas con Chrome a 1280×760 (antes eran JPEG con extensión .png y mostraban un menú y unos valores antiguos).
+- Gas por defecto: aire (antes neón). La portada y el simulador libre vuelven a mostrar partículas lavanda; las sesiones guardadas conservan su gas. CSV de muestra regenerado.
+- El CI comprueba el formato con Prettier además de correr las pruebas.
