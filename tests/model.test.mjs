@@ -99,4 +99,9 @@ test("Un CSV exportado se vuelve a importar sin perder datos", () => {
   }
   assert.throws(() => parseCsv("hola,mundo\r\n1,2"));
   assert.throws(() => parseCsv(csv(rows).replace("Ley de Boyle", "Otra")));
+  const known = { scenes: ["pump"], gases: ["Ar"] };
+  assert.equal(parseCsv(csv(rows), known).length, 2);
+  assert.throws(() => parseCsv(csv([{ ...rows[0], scene: "cohete" }]), known), /situación desconocida/);
+  assert.throws(() => parseCsv(csv([{ ...rows[0], gas: "Xe" }]), known), /gas desconocido/);
+  assert.throws(() => parseCsv(csv([{ ...rows[0], helium: "abc" }])), /no numérico/);
 });

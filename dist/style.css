@@ -56,7 +56,7 @@
   --canvas-tracked-ring: #18171c;
   --gas-air: #c6b8e8;
   --gas-he: #e6c7b2;
-  --gas-ne: #c6b8e8;
+  --gas-ne: #e8dca0;
   --gas-ar: #aecfc6;
   --gas-o2: #e3b3c8;
   --t-100c17a6: #100c17a6;
@@ -177,12 +177,12 @@
   --canvas-tracked-ring: #fff8ee;
   --gas-air: #5e44a0;
   --gas-he: #97502a;
-  --gas-ne: #5e44a0;
+  --gas-ne: #7d6408;
   --gas-ar: #2f6a5c;
   --gas-o2: #8f3a63;
   /* Halo de las partículas: tonos más claros y saturados que el núcleo, para que brillen sobre el beige. */
   --glow-air: #9b7bff;
-  --glow-ne: #9b7bff;
+  --glow-ne: #f2c230;
   --glow-he: #ff8a3d;
   --glow-ar: #1fbf98;
   --glow-o2: #f0559e;
@@ -366,16 +366,6 @@ button {
 .brand > span:last-child {
   color: var(--mint);
 }
-.brand-icon {
-  background: var(--mint);
-  color: var(--t-30273b);
-  width: 34px;
-  height: 34px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: 9px;
-  margin-right: 10px;
-}
 nav {
   display: flex;
   gap: 8px;
@@ -496,7 +486,7 @@ canvas {
   position: absolute;
   left: 22px;
   bottom: 9px;
-  font-size: 11px;
+  font-size: 12px;
   letter-spacing: 1.8px;
   color: var(--t-aa95bf);
 }
@@ -1467,55 +1457,6 @@ footer {
   padding: 24px 0;
   max-width: 650px;
 }
-.home-symbol {
-  position: relative;
-  width: 66px;
-  height: 66px;
-  border: 1px solid var(--t-a38db9);
-  border-radius: 50%;
-  margin: 0 auto 28px;
-  transform: rotate(-30deg);
-}
-.home-symbol:before {
-  content: "";
-  position: absolute;
-  inset: 12px -8px;
-  border: 1px solid var(--t-7b638c);
-  border-radius: 50%;
-}
-.home-symbol span,
-.home-symbol i,
-.home-symbol b {
-  position: absolute;
-  background: var(--mint);
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  box-shadow: 0 0 18px var(--t-c6b8e850);
-}
-:root[data-theme="light"] .home-symbol span,
-:root[data-theme="light"] .home-symbol i,
-:root[data-theme="light"] .home-symbol b {
-  box-shadow:
-    0 0 6px #9b7bff,
-    0 0 18px #9b7bffaa;
-}
-.home-symbol span {
-  left: 29px;
-  top: 29px;
-  width: 9px;
-  height: 9px;
-}
-.home-symbol i {
-  right: 0;
-  top: 14px;
-}
-.home-symbol b {
-  left: 1px;
-  bottom: 12px;
-  width: 5px;
-  height: 5px;
-}
 .home-hero > .eyebrow {
   color: var(--muted);
   font-size: 12px;
@@ -1567,15 +1508,6 @@ footer {
   .home-description {
     font-size: 13px;
     margin: 20px 0 26px;
-  }
-  .home-symbol {
-    width: 56px;
-    height: 56px;
-    margin-bottom: 23px;
-  }
-  .home-symbol span {
-    left: 24px;
-    top: 24px;
   }
   .home-hero > .eyebrow {
     font-size: 11px;
@@ -1633,9 +1565,6 @@ h2 {
 
 .home-enter {
   margin-top: 30px;
-}
-.home-symbol {
-  margin-bottom: 30px;
 }
 .lab-actions {
   display: flex;
@@ -2969,7 +2898,7 @@ details[open] > :not(summary) {
 :root[data-theme="light"] .brand-mark,
 :root[data-theme="light"] .scene-card svg,
 :root[data-theme="light"] .law svg,
-:root[data-theme="light"] .home-symbol {
+:root[data-theme="light"] .home-logo {
   filter: drop-shadow(0 0 6px #9b7bff66);
 }
 :root[data-theme="light"] .panel,

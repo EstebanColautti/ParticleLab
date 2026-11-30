@@ -697,7 +697,8 @@ function initLab() {
           ? range[0]
           : ev.key === "End"
             ? range[1]
-            : session.state.V + (ev.key === "ArrowRight" ? 1 : -1) * (getScene()?.step || 0.1),
+            : session.state.V +
+              (ev.key === "ArrowRight" ? 1 : -1) * (getScene() ? session.controls.pistonStep : 0.1),
       );
     }
   });
@@ -905,7 +906,10 @@ function initResults() {
     $("import-file").value = "";
     if (!file) return;
     try {
-      const added = importRecords(session, parseCsv(await file.text()));
+      const added = importRecords(
+        session,
+        parseCsv(await file.text(), { scenes: Object.keys(scenes), gases: Object.keys(gases) }),
+      );
       persist();
       updateCount();
       updateLabels();

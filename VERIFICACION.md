@@ -94,3 +94,12 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - El globo soplado usa una escala de 11 L (peor caso 10.9 L) y ningún dibujo rebasa el lienzo.
 - Una referencia corrupta en el almacenamiento se descarta al cargar; el simulador se dibuja completo y conserva los registros.
 - 30 pruebas; nuevas para intervalos con Personalizar, escala del globo y referencia corrupta.
+
+## Limpieza de la revisión
+- Quitadas 73 líneas de CSS sin uso (`.home-symbol`, `.brand-icon`); el logo de la portada recibe el halo del tema claro.
+- Las situaciones ya no declaran un `step` propio: botones y teclado usan los pasos de Personalizar.
+- Importar CSV rechaza situaciones y gases desconocidos y valores no numéricos, con el número de fila.
+- Neón con color propio (amarillo pálido en oscuro, ocre en claro); antes era igual al aire.
+- En pausa la animación no redibuja: 0 dibujos en 4 s; un cambio de estado provoca uno.
+- Etiqueta del recipiente a 12 px. La página de prácticas se titula "Prácticas". Cada página tiene su propia descripción.
+- axe-core sin violaciones en siete vistas, ambos temas, a 375 y 1366 px.

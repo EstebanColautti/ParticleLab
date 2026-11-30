@@ -123,7 +123,8 @@ const csvFields = [
   "duration",
 ];
 // Lee un CSV exportado por csv(); lanza un error si alguna fila no es válida.
-export function parseCsv(text) {
+// known.scenes y known.gases (identificadores válidos) se pasan desde fuera para evitar importaciones circulares.
+export function parseCsv(text, known = {}) {
   const lines = text
       .replace(/^\uFEFF/, "")
       .split(/\r?\n/)
@@ -139,7 +140,13 @@ export function parseCsv(text) {
     csvFields.forEach((key, j) => {
       const raw = cells[j + 1];
       row[key] = ["gas", "scene"].includes(key) ? raw || null : raw === "" ? null : Number(raw);
+      if (typeof row[key] === "number" && !Number.isFinite(row[key]))
+        throw new Error(`Fila ${i + 2}: valor no numérico en ${key}.`);
     });
+    if (row.scene && known.scenes && !known.scenes.includes(row.scene))
+      throw new Error(`Fila ${i + 2}: situación desconocida.`);
+    if (row.gas && row.gas !== "ideal" && known.gases && !known.gases.includes(row.gas))
+      throw new Error(`Fila ${i + 2}: gas desconocido.`);
     for (const key of ["T", "V", "n"]) parseValue(key, row[key]);
     row.P = pressure(row);
     row.gas = row.gas === "ideal" ? null : row.gas;

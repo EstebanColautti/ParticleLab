@@ -73,6 +73,22 @@ export class ParticleField {
       });
     }
     this.dots.length = count;
+    // En pausa los puntos no se mueven: solo se redibuja si cambia algo de lo que se ve.
+    if (this.paused && !(this.burst > 0)) {
+      const key = JSON.stringify([
+        s,
+        cfg,
+        this.gas,
+        this.trace,
+        this.scene?.shape,
+        this.maxVolume,
+        this.width,
+        this.height,
+        this.palette,
+      ]);
+      if (key === this.drawnKey) return requestAnimationFrame((next) => this.frame(next));
+      this.drawnKey = key;
+    } else this.drawnKey = null;
     const ctx = this.ctx,
       w = this.width || 600,
       h = this.height || 360;
