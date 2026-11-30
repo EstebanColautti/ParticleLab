@@ -58,3 +58,8 @@ Las pruebas comprueban software y coherencia algebraica, no objetos físicos rea
 - Aprende muestra cuatro minigráficas SVG con título y descripción accesibles: cuatro columnas en escritorio y dos a 375 px, sin desbordamiento horizontal.
 - Autoevaluación: con una respuesta correcta, una incorrecta y cuatro sin responder, el puntaje fue 1 de 6 y cada pregunta mostró su explicación. Reiniciar ocultó las explicaciones.
 - axe-core no reporta violaciones en Aprende en tema oscuro ni claro, con la autoevaluación calificada.
+
+## Ajustes finales
+- Acento del tema claro aclarado a #5e44a0: contraste 6.8:1 sobre el fondo y 5.2:1 con el texto de los botones principales. axe-core no reporta violaciones en las seis páginas en tema claro.
+- PNG y SVG de la gráfica incrustan Lora como data URL; el PNG rasterizado difiere del dibujado sin la fuente, así que ya no cae en la serif del sistema.
+- Workflows actualizados a versiones de las acciones que usan Node 24.

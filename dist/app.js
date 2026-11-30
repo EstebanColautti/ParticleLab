@@ -766,10 +766,10 @@ function initResults() {
     $("linearize").textContent = linear ? "Ver P vs. V" : "Ver P vs. 1/V";
     render();
   });
-  $("download-svg").addEventListener("click", () => download(chartSvg(), "image/svg+xml", "svg"));
-  $("download-png").addEventListener("click", () => {
+  $("download-svg").addEventListener("click", async () => download(await chartSvg(), "image/svg+xml", "svg"));
+  $("download-png").addEventListener("click", async () => {
     const img = new Image(),
-      url = URL.createObjectURL(new Blob([chartSvg()], { type: "image/svg+xml" }));
+      url = URL.createObjectURL(new Blob([await chartSvg()], { type: "image/svg+xml" }));
     img.onload = () => {
       const canvas = document.createElement("canvas");
       canvas.width = img.width * 2;
@@ -780,7 +780,23 @@ function initResults() {
     };
     img.src = url;
   });
-  function chartSvg() {
+  // Un SVG dibujado en <img> no puede usar las fuentes de la página: Lora se incrusta como data URL.
+  let fontData;
+  function loraFace() {
+    fontData ??= fetch("fonts/lora-latin-wght-normal.woff2")
+      .then((r) => (r.ok ? r.blob() : Promise.reject()))
+      .then(
+        (blob) =>
+          new Promise((ok) => {
+            const reader = new FileReader();
+            reader.onload = () => ok(reader.result);
+            reader.readAsDataURL(blob);
+          }),
+      )
+      .catch(() => null);
+    return fontData;
+  }
+  async function chartSvg() {
     const svg = $("chart").querySelector("svg").cloneNode(true),
       bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
     svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");
@@ -792,6 +808,12 @@ function initResults() {
     bg.setAttribute("height", "100%");
     bg.setAttribute("fill", chartColors().bg);
     svg.prepend(bg);
+    const font = await loraFace();
+    if (font) {
+      const style = document.createElementNS("http://www.w3.org/2000/svg", "style");
+      style.textContent = `@font-face{font-family:Lora;font-weight:400 700;src:url(${font}) format("woff2")}`;
+      svg.prepend(style);
+    }
     return new XMLSerializer().serializeToString(svg);
   }
   function download(data, type, ext) {
